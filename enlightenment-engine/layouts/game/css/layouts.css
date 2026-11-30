@@ -1,0 +1,34 @@
+/* The layout lab's variants (EE-119, 2026-11-30). Only in this lab copy. js/lab.js sets #app[data-lay] and the
+ * numbers (--voice-top, --card-foot, --col-w, --dock-l, --dock-w, --voice-mid); with data-lay="1" nothing here applies.
+ *   1 today: the line above the ring (the game as it is).
+ *   2 under the ring: the line just below the ring's word and pips; cards rise below it.
+ *   3 subtitle band: the line at the foot of the stage; world lines share it; cards rise above it.
+ *   4 top of the stage: the line under the act's title; the ring sized so its outer rings never reach it.
+ *   5 beside the ring: on wide screens the line sits left of the ring, vertically centred; otherwise 2.
+ */
+#dev { display: none !important; }      /* the lab drives the dev tools itself */
+
+/* 2 and 4: the slot grows downward from its top */
+#app[data-lay="2"] #voice .plate,
+#app[data-lay="4"] #voice .plate { top: 0; bottom: auto; }
+#app[data-lay="2"] #stage #reader.slot,
+#app[data-lay="4"] #stage #reader.slot { top: var(--voice-top, 30%); transform: translate(-50%, 0); }
+
+/* 3: the band at the stage's foot, for the line and the world lines alike */
+#app[data-lay="3"] #voice { top: auto !important; bottom: 16px; height: 0 !important; }
+#app[data-lay="3"] #caption { bottom: 16px; }
+#app[data-lay="3"] #cards { bottom: var(--card-foot, 58px); }
+#app[data-lay="3"] #stage #reader.slot { top: auto; bottom: 16px; transform: translate(-50%, 0); }
+@media (max-width: 899px) {
+  #app[data-lay="3"] #voice { bottom: 12px; }
+  #app[data-lay="3"] #caption { bottom: 12px; }
+  #app[data-lay="3"] #cards { bottom: auto; }
+  #app[data-lay="3"] #stage #reader.slot { bottom: 12px; }
+}
+
+/* 5: a column left of the ring; the cards rise in the room right of it */
+#app[data-lay="5"] #voice .plate { left: 24px; top: 50%; bottom: auto; transform: translateY(-50%); width: var(--col-w, 300px); }
+#app[data-lay="5"] #voice .plate.rise,
+#app[data-lay="5"] #voice .plate.swap { animation: plateIn 0.4s ease both; }
+#app[data-lay="5"] #cards { left: var(--dock-l, 50%); width: var(--dock-w, 520px); transform: none; }
+#app[data-lay="5"] #stage #reader.slot { left: 24px; width: var(--col-w, 300px); top: var(--voice-mid, 42%); transform: translate(0, -50%); }

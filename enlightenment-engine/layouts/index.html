@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark">
+<title>Voice layout lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0d12'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23f2b866' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+  :root { --bg: #07080b; --bar: #101219; --ink: #e9e4d8; --dim: #8b8778; --line: #262a35; --on: #f2b866; --on-ink: #17130b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 13px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  #bar { flex: none; padding: 6px 10px 5px; background: var(--bar); border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .row b { width: 52px; flex: none; color: var(--dim); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+  button { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 3px; padding: 3px 8px; cursor: pointer; white-space: nowrap; }
+  button:hover { border-color: #3a4050; }
+  button[aria-pressed="true"] { background: var(--on); border-color: var(--on); color: var(--on-ink); }
+  button:focus-visible { outline: 1px dashed var(--on); outline-offset: 2px; }
+  .sep { width: 1px; height: 18px; background: var(--line); margin: 0 4px; }
+  #note { color: var(--dim); margin-left: 6px; font-size: 12px; }
+  #area { flex: 1; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 8px; }
+  #frameBox { position: relative; flex: none; outline: 1px solid var(--line); }
+  #frameBox.fit { width: 100%; height: 100%; outline: 0; }
+  iframe { border: 0; display: block; background: #0b0d12; transform-origin: 0 0; }
+  #frameBox.fit iframe { width: 100%; height: 100%; }
+  #busy { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 6px 12px; background: rgba(16, 18, 25, 0.92); border: 1px solid var(--line); border-radius: 3px; color: var(--dim); pointer-events: none; }
+  #busy[hidden] { display: none; }
+  @media (max-width: 700px) {
+    body { font-size: 12px; } #bar { padding: 4px 6px; gap: 3px; } .row { gap: 3px; } .row b { width: 34px; font-size: 9px; letter-spacing: 0.04em; }
+    button { padding: 2px 6px; } .w, #scale { display: none; } .sep { margin: 0 1px; } #note { flex-basis: 100%; margin: 0; font-size: 11px; }
+    #area { padding: 4px; }
+  }
+</style>
+</head>
+<body>
+<div id="bar">
+  <div class="row" id="rowLay"><b>Layout</b>
+    <button type="button" data-lay="1" title="The line above the ring (the game today)">1<span class="w"> · Today</span></button>
+    <button type="button" data-lay="2" title="The line just below the ring's word and pips; cards rise below it">2<span class="w"> · Under the ring</span></button>
+    <button type="button" data-lay="3" title="The line in a band at the stage's foot; world lines share it; cards rise above it">3<span class="w"> · Subtitle band</span></button>
+    <button type="button" data-lay="4" title="The line under the act's title; the ring sized so its outer rings never reach it">4<span class="w"> · Top of the stage</span></button>
+    <button type="button" data-lay="5" title="Wide screens: the line left of the ring, vertically centred; narrow: falls back to 2">5<span class="w"> · Beside the ring</span></button>
+    <span id="note"></span>
+  </div>
+  <div class="row" id="rowState"><b>State</b>
+    <button type="button" data-state="a1">I<span class="w">: Act I early</span></button>
+    <button type="button" data-state="a1card">I+card<span class="w">: Act I, card up</span></button>
+    <button type="button" data-state="a2">II<span class="w">: Act II, Hum's ticks</span></button>
+    <button type="button" data-state="a3">III<span class="w">: Act III crowd, world line</span></button>
+    <button type="button" data-state="a4">IV<span class="w">: Act IV</span></button>
+    <span class="sep"></span>
+    <button type="button" data-mod="long" title="A three-line voice line"><span class="w">Say a </span>long line</button>
+    <button type="button" data-mod="card" title="Put a card up, with the line still lit"><span class="w">Show a </span>card</button>
+    <span class="sep"></span>
+    <button type="button" id="holdBtn" title="The game is held still so layouts compare; let it run to play">Held</button>
+  </div>
+  <div class="row" id="rowSize"><b>Size</b>
+    <button type="button" data-size="fit">Fit<span class="w"> to window</span></button>
+    <button type="button" data-size="390x844"><span class="w">Phone </span>390×844</button>
+    <button type="button" data-size="1512x982"><span class="w">14″ </span>1512×982</button>
+    <button type="button" data-size="1280x800"><span class="w">13″ </span>1280×800</button>
+    <button type="button" data-size="1280x720"><span class="w">Short </span>1280×720</button>
+    <button type="button" data-size="1920x1080">1920×1080</button>
+    <span id="scale" class="sep" style="width:auto;height:auto;background:none;color:var(--dim)"></span>
+  </div>
+</div>
+<div id="area">
+  <div id="frameBox"><iframe id="game" title="The game"></iframe></div>
+  <div id="busy" hidden>Building the state…</div>
+</div>
+<script>
+(function () {
+  'use strict';
+  /* what is chosen lives in the address (#lay=2&state=a2&mods=long&size=390x844), so a reload keeps it */
+  var S = { lay: 1, state: 'a2', mods: [], size: 'fit', held: true };
+  var STATES = ['a1', 'a1card', 'a2', 'a3', 'a4'], SIZES = ['fit', '390x844', '1512x982', '1280x800', '1280x720', '1920x1080'];
+  (function read() {
+    var h = new URLSearchParams(location.hash.slice(1));
+    if (+h.get('lay') >= 1 && +h.get('lay') <= 5) S.lay = +h.get('lay');
+    if (STATES.indexOf(h.get('state')) >= 0) S.state = h.get('state');
+    if (h.get('mods')) S.mods = h.get('mods').split(',').filter(function (m) { return m === 'long' || m === 'card'; });
+    if (SIZES.indexOf(h.get('size')) >= 0) S.size = h.get('size');
+  })();
+  function write() {
+    var h = 'lay=' + S.lay + '&state=' + S.state + (S.mods.length ? '&mods=' + S.mods.join(',') : '') + '&size=' + S.size;
+    history.replaceState(null, '', '#' + h);
+  }
+  var fr = document.getElementById('game'), box = document.getElementById('frameBox'), area = document.getElementById('area');
+  var busy = document.getElementById('busy'), note = document.getElementById('note'), hold = document.getElementById('holdBtn');
+  function pressed() {
+    [].forEach.call(document.querySelectorAll('[data-lay]'), function (b) { b.setAttribute('aria-pressed', String(+b.dataset.lay === S.lay)); });
+    [].forEach.call(document.querySelectorAll('[data-state]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.state === S.state)); });
+    [].forEach.call(document.querySelectorAll('[data-mod]'), function (b) { b.setAttribute('aria-pressed', String(S.mods.indexOf(b.dataset.mod) >= 0)); });
+    [].forEach.call(document.querySelectorAll('[data-size]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.size === S.size)); });
+    hold.setAttribute('aria-pressed', String(S.held)); hold.textContent = S.held ? 'Held' : 'Running';
+  }
+  /* a new state is a fresh run in a fresh frame; a layout or a size is changed in place */
+  function load() {
+    busy.hidden = false; S.held = true; pressed();
+    fr.src = 'game/index.html?lab=1&dev=1&fresh=1&lay=' + S.lay + '&state=' + S.state + (S.mods.length ? '&mods=' + S.mods.join(',') : '');
+  }
+  function lab() { try { return fr.contentWindow && fr.contentWindow.EE && fr.contentWindow.EE.lab; } catch (e) { return null; } }
+  function syncNote() {
+    var L = lab();
+    note.textContent = L && S.lay === 5 && L.eff !== 5 ? '5 is showing as 2 here: no room beside the ring at this width' : '';
+  }
+  function size() {
+    var aw = area.clientWidth - 16, ah = area.clientHeight - 16, sc = document.getElementById('scale');
+    if (S.size === 'fit') {
+      box.className = 'fit'; box.style.width = box.style.height = ''; fr.style.width = fr.style.height = fr.style.transform = '';
+      sc.textContent = aw + ' × ' + ah;
+    } else {
+      var wh = S.size.split('x'), w = +wh[0], h = +wh[1], k = Math.min(1, aw / w, ah / h);
+      box.className = '';
+      fr.style.width = w + 'px'; fr.style.height = h + 'px'; fr.style.transform = k < 1 ? 'scale(' + k + ')' : '';
+      box.style.width = Math.floor(w * k) + 'px'; box.style.height = Math.floor(h * k) + 'px';
+      sc.textContent = k < 1 ? 'shown at ' + Math.round(k * 100) + '%' : 'shown at 100%';
+    }
+    try { fr.contentWindow.postMessage({ relayout: 1 }, '*'); } catch (e) { /* fine */ }
+    setTimeout(syncNote, 300);
+  }
+  document.getElementById('bar').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.lay) { S.lay = +b.dataset.lay; fr.contentWindow.postMessage({ lay: S.lay }, '*'); setTimeout(syncNote, 300); }
+    else if (b.dataset.state) { S.state = b.dataset.state; S.mods = []; load(); }
+    else if (b.dataset.mod) { var i = S.mods.indexOf(b.dataset.mod); if (i >= 0) S.mods.splice(i, 1); else S.mods.push(b.dataset.mod); load(); }
+    else if (b.dataset.size) { S.size = b.dataset.size; size(); }
+    else if (b === hold) { S.held = !S.held; fr.contentWindow.postMessage({ hold: S.held }, '*'); }
+    write(); pressed();
+  });
+  window.addEventListener('message', function (e) {
+    if (e.source !== fr.contentWindow || !e.data || e.data.lab !== 'ready') return;
+    busy.hidden = true; syncNote();
+  });
+  window.addEventListener('resize', size);
+  write(); pressed(); size(); load();
+})();
+</script>
+</body>
+</html>
