@@ -23,7 +23,8 @@
   function $(id) { return document.getElementById(id); }
   var LAY = clampLay(+params.get('lay') || 1);
   function clampLay(n) { return Math.max(1, Math.min(5, Math.round(n) || 1)); }
-  var lab = EE.lab = { lay: LAY, eff: LAY, ready: false, state: params.get('state') || 'a1', mods: (params.get('mods') || '').split(',').filter(Boolean), log: [] };
+  var CHG = ['0', '2a', '2b', '2c'].indexOf(params.get('chg')) >= 0 ? params.get('chg') : '2b';
+  var lab = EE.lab = { lay: LAY, eff: LAY, chg: CHG, ready: false, state: params.get('state') || 'a1', mods: (params.get('mods') || '').split(',').filter(Boolean), log: [] };
 
   /* ───────────── 1. the layouts ───────────── */
   var RING = { x: 0.5, y: 0.5, k: 1 }, ringSig = '';
@@ -183,7 +184,18 @@
     } else if (st === 'a3') {
       jump('act3b'); s = EE.dev.state(); calm(s);
     } else if (st === 'a4') {
-      jump('late4'); s = EE.dev.state(); calm(s);
+      /* Act IV with six of its eight projects bought, through the game's own purchase (each one's people granted):
+       * six rings of ornaments, and two rows left for "Buy an upgrade" (late4 leaves none: the bot buys all eight) */
+      jump('act4'); s = EE.dev.state();
+      for (var n = 0; n < 6; n++) {
+        var it4 = EE.econ.items(s).filter(function (x) { return x.cur === 'energy' && !x.owned && !x.hz; })[0];
+        if (!it4) break;
+        if (it4.need && s.res.followers < it4.need) EE.dev.grant('followers', it4.need - s.res.followers + 1);
+        if (s.res[it4.cur] < it4.cost) EE.dev.grant(it4.cur, it4.cost - s.res[it4.cur] + 1);
+        EE.game.buy(it4.id);
+      }
+      await wait(300);
+      calm(s);
     }
     await wait(400);
     var mods = lab.mods.slice();
@@ -212,6 +224,8 @@
     if (m.lay) lab.setLayout(+m.lay);
     if (m.relayout) lab.relayout();
     if (m.hold !== undefined) lab.hold(!!m.hold);
+    if (m.chg) lab.setChange(m.chg);
+    if (m.buy) lab.buy();
   });
 
   /* ───────────── 3. measuring ───────────── */
@@ -249,6 +263,9 @@
     if (cap.classList.contains('on') && visible(cap)) { var tr = textRect(cap.firstChild, cv); if (tr) { var cr = rectOf(cap, cv); cr.x0 = tr.x0; cr.x1 = tr.x1; cr.y0 = tr.y0; cr.y1 = tr.y1; texts.caption = cr; } }
     var card = document.querySelector('#cards .card:not(.out)');
     if (card && visible(card)) { texts.card = rectOf(card, cv); texts.card.scrolls = card.scrollHeight > card.clientHeight + 2; }
+    var ch = changeBox(cv);
+    if (ch) texts.change = ch;
+    out.chg = CHG; out.bought = lab.bought || null;
     out.texts = texts;
     /* other words on the stage the line must not cross */
     var others = {};
@@ -277,9 +294,187 @@
       };
     });
     f.cardOverVoice = !!(texts.card && (overlap(texts.card, texts.voice) || overlap(texts.card, texts.caption)));
+    if (texts.change) {
+      var c = texts.change;
+      f.change = {
+        where: c.where, text: c.text,
+        ringGap: Math.round(distTo(c, g) - g.zone),                       /* < 0: on the ring or its outer rings (wherever the line is) */
+        overVoice: overlap(c, texts.voice) || overlap(c, texts.caption),
+        overCard: overlap(c, texts.card),
+        overText: Object.keys(others).filter(function (o) { return o !== 'change' && overlap(c, others[o]); }),
+        cutView: c.vy0 < -0.5 || c.vy1 > innerHeight + 0.5 || c.vx0 < -0.5 || c.vx1 > innerWidth + 0.5
+      };
+    }
     f.lifted = !!UI.liftK;
     return out;
   };
+
+  /* ───────────── 4. the change line (2026-11-30, Bulut picked layout 2) ─────────────
+   * The purchase's "before → after" line (ST.ui.change, made by the game's own UI.buyMoment) moves:
+   *   0  today: under the ring, in #under (the game as it is; a control)
+   *   2a just above the ring: short, centred, the same fade; clear of the ring and its outer rings (nudged, then shrunk)
+   *   2b at the counter: the rate beside the resource rolls to its new value with a gold flash; a small "+N/s" for 2 s
+   *   2c in the bought row: the row's line reads the change for 2 s where the player clicked
+   * In 2a–2c nothing shows under the ring. The words are the game's: ST.ui.change, and the counter's own "+N/s". */
+  function applyChange() { var app = $('app'); if (app) app.setAttribute('data-chg', CHG); }
+  lab.setChange = function (v) { if (['0', '2a', '2b', '2c'].indexOf(v) < 0) return; CHG = lab.chg = v; applyChange(); clearChange(); };
+  var E = EE.econ, ST = EE.story;
+  var CH = { el: null, tag: null, row: null, t: [], raf: 0 };
+  function clearChange() {
+    CH.t.forEach(function (id) { UI.clock.cancel(id); }); CH.t = [];
+    (CH.w || []).forEach(clearTimeout); CH.w = [];
+    if (CH.el) CH.el.className = '';
+    if (CH.tag && CH.tag.parentNode) CH.tag.parentNode.removeChild(CH.tag);
+    if (CH.row) CH.row.className = '';
+    if (CH.rateEl) { CH.rateEl.classList.remove('labFlash'); if (CH.rateFinal != null) CH.rateEl.textContent = CH.rateFinal; }
+    cancelAnimationFrame(CH.raf); CH.shown = null;
+  }
+  function later(fn, ms) { CH.t.push(UI.clock.after(fn, ms)); }          /* on the game's clock, as the game's own 900 ms */
+  function realLater(fn, ms) { (CH.w = CH.w || []).push(setTimeout(fn, ms)); }     /* the 2 s a player sees, held or not */
+  /* the ring and its outer rings, in every act: 1.5 R (Hum's band reaches about 1.35 R, Act IV's dotted band 1.43 R) */
+  function zoneOf(g) { return g.R * 1.5; }
+  /* 2a: above the ring's outer rings, centred on the ring and inside the stage; when it does not fit (a long Act IV
+   * number on a phone, or no room under the act's title) it is shrunk first, then nudged */
+  function place2a(el) {
+    var g = EE.visual.geom(), st = $('stage'), at = $('actTitle'), W = st.clientWidth;
+    var minTop = Math.max(at.offsetTop + Math.max(at.offsetHeight, 14) + 4, 0);
+    var sizes = ['', '0.8rem', '0.72rem', '0.64rem'], i = 0;
+    el.style.fontSize = '';
+    function fits() { return el.offsetWidth <= W - 16 && g.y - zoneOf(g) - 6 - el.offsetHeight >= minTop; }
+    while (!fits() && i < sizes.length - 1) { i += 1; el.style.fontSize = sizes[i]; }
+    var w = el.offsetWidth, x = Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, g.x));
+    el.style.left = Math.round(x) + 'px';
+    el.style.top = Math.round(Math.max(minTop, g.y - zoneOf(g) - 6 - el.offsetHeight)) + 'px';
+  }
+  function show2a(text) {
+    var el = CH.el || (CH.el = $('stage').appendChild(document.createElement('div')));
+    el.id = 'labChange'; el.setAttribute('aria-hidden', 'true'); el.textContent = text;
+    el.className = ''; place2a(el); void el.offsetWidth; el.className = 'show';
+    CH.shown = { at: performance.now(), where: 'stage' };
+  }
+  function rollTo(span, from, to, suffix, ms, done) {
+    var t0 = performance.now();
+    (function step() {
+      var k = Math.min(1, (performance.now() - t0) / ms), v = from + (to - from) * (1 - Math.pow(1 - k, 3));
+      span.textContent = '+' + E.rate(v) + suffix;
+      if (k < 1) CH.raf = requestAnimationFrame(step); else done();
+    })();
+  }
+  function show2b(before, after) {
+    var k = after.res, o = UI.res && UI.res[k];
+    if (!o) return;
+    var rateCase = Math.abs(after.rate - before.rate) > 1e-9, d = rateCase ? after.rate - before.rate : after.breath - before.breath;
+    if (!rateCase && Math.abs(after.energy - before.energy) > 1e-9 && UI.res.energy) { o = UI.res.energy; d = after.energy - before.energy; rateCase = true; before = { rate: before.energy }; after = { rate: after.energy }; }
+    CH.rateEl = o.rate; CH.rateFinal = o.rate.textContent;
+    o.rate.classList.remove('labFlash'); void o.rate.offsetWidth; o.rate.classList.add('labFlash');
+    if (rateCase && after.rate > 0) rollTo(o.rate, before.rate, after.rate, '/s', 600, function () { o.rate.textContent = CH.rateFinal; });
+    var tag = CH.tag || (CH.tag = document.createElement('span'));
+    tag.className = 'labTag'; tag.textContent = (d >= 0 ? '+' : '−') + E.rate(Math.abs(d)) + (rateCase ? '/s' : '');
+    o.row.querySelector('.r-val').appendChild(tag);
+    void tag.offsetWidth; tag.className = 'labTag show';
+    realLater(function () { tag.className = 'labTag'; if (tag.parentNode) tag.parentNode.removeChild(tag); o.rate.classList.remove('labFlash'); }, 2000);
+    CH.shown = { at: performance.now(), where: 'counter', el: tag };
+  }
+  function show2c(id, text, anchor) {
+    /* where the player clicked: the row while it is still in the column; a one-off row leaves it once bought, and a
+     * card's purchase has no row, so then the place it was clicked (or the card's row in the column) */
+    var row = $('panels').querySelector('.item[data-id="' + id + '"]'), side = $('side').getBoundingClientRect(), anchorEl = null;
+    /* a card bought at the ring has no row; its place is then the column's line of things bought (or its first panel) */
+    if (!row && (!anchor || anchor.left < side.left - 1 || anchor.right > side.right + 1 || anchor.top < side.top - 1 || anchor.bottom > side.bottom + 1)) {
+      anchorEl = [].filter.call($('panels').querySelectorAll('.owned'), function (o) { return o.offsetParent; })[0] || $('panels').firstElementChild;
+      anchor = anchorEl ? anchorEl.getBoundingClientRect() : null;
+    }
+    if (!row && !anchor) { lab.log.push('2c: no row for ' + id); return; }
+    var el = CH.row || (CH.row = document.body.appendChild(document.createElement('div')));
+    el.id = 'labRowChange'; el.setAttribute('aria-hidden', 'true'); el.textContent = text;
+    var t0 = performance.now();
+    (function follow() {
+      /* over the row's own line (its i-fx), in the column's colours, following the row if the column moves */
+      var r = $('panels').querySelector('.item[data-id="' + id + '"]'), fx = r && r.querySelector('.i-fx');
+      if (!r && anchorEl) anchor = anchorEl.getBoundingClientRect();
+      var b = r ? (fx || r).getBoundingClientRect() : { left: anchor.left, top: anchor.top + Math.max(0, anchor.height - 24) / 2, width: anchor.width, height: Math.min(24, anchor.height) };
+      el.style.left = Math.round(b.left) + 'px'; el.style.top = Math.round(b.top) + 'px';
+      el.style.width = Math.round(Math.max(b.width, 120)) + 'px'; el.style.minHeight = Math.round(b.height) + 'px';
+      if (performance.now() - t0 < 2100) CH.raf = requestAnimationFrame(follow);
+    })();
+    void el.offsetWidth; el.className = 'show';
+    realLater(function () { el.className = ''; }, 2000);
+    CH.shown = { at: performance.now(), where: 'row', el: el };
+  }
+  var origBuyMoment = UI.buyMoment;
+  UI.buyMoment = function (id, before, rowRect, rowEl) {
+    var t0 = UI.changeT, anchor = rowRect && rowRect.width > 0 ? rowRect : rowEl && rowEl.getBoundingClientRect ? rowEl.getBoundingClientRect() : null;
+    origBuyMoment.apply(this, arguments);
+    lab.bought = id;
+    if (UI.changeT === t0 || !before) return;          /* the game says nothing for this purchase */
+    var text = $('change').textContent, after = E.worth(EE.dev.state());
+    CH.lastText = text;
+    if (CHG === '0') { later(function () { CH.shown = { at: performance.now(), where: 'stage' }; }, UI.reduced ? 0 : 900); return; }
+    /* the same moment the game would show it (900 ms after the purchase) */
+    later(function () {
+      if (CHG === '2a') show2a(text);
+      else if (CHG === '2b') show2b(before, after);
+      else if (CHG === '2c') show2c(id, text, anchor);
+    }, UI.reduced ? 0 : 900);
+  };
+  /* the change line's box now, in canvas px, with where it is ('stage' | 'counter' | 'row') */
+  function changeBox(cv) {
+    var el = null, where = 'stage';
+    if (CHG === '0') { el = $('change'); if (!el.classList.contains('show') || !visible(el) || !el.textContent.trim()) el = null; else { var tr = textRect(el, cv); if (tr) { var r0 = rectOf(el, cv); tr.vx0 = r0.vx0 + (tr.x0 - r0.x0); tr.vx1 = tr.vx0 + (tr.x1 - tr.x0); tr.vy0 = r0.vy0; tr.vy1 = r0.vy1; tr.where = 'stage'; tr.text = el.textContent; return tr; } } }
+    else if (CHG === '2a') el = CH.el && CH.el.className === 'show' ? CH.el : null;
+    else if (CHG === '2b') { el = CH.tag && CH.tag.parentNode && CH.tag.className.indexOf('show') >= 0 ? CH.tag.parentNode.parentNode : null; where = 'counter'; }
+    else if (CHG === '2c') { el = CH.row && CH.row.className === 'show' ? CH.row : null; where = 'row'; }
+    if (!el || !visible(el)) return null;
+    var r = rectOf(el, cv); r.where = where; r.text = CHG === '2b' ? el.textContent : el.textContent;
+    return r;
+  }
+  /* "Buy an upgrade": a real purchase, the way the player makes one: the first row in the column that can be bought
+   * (granted its cost if short), clicked; in Act I, where the first purchase is the Metronome's card, its button. The
+   * game runs for the moment the purchase takes, then is held again (if it was held) once the change line is up. */
+  lab.buy = async function () {
+    var s = EE.dev.state(), wasHeld = EE.dev.paused();
+    if (wasHeld) EE.dev.resume();
+    clearChange(); lab.bought = null; CH.shown = null; lab.buyAt = performance.now();
+    var items = E.items(s).filter(function (it) { return !it.hz && it.kind !== 'project' && !/^p_/.test(it.id) && (!it.owned || it.kind === 'gen'); });
+    var pick = null, btn = null;
+    for (var i = 0; i < items.length && !btn; i++) {
+      var b = $('panels').querySelector('button.item[data-id="' + items[i].id + '"]');
+      if (b && b.offsetParent) { pick = items[i]; btn = b; }
+    }
+    var offerBtn = document.querySelector('#cards .card.offer:not(.out) button');
+    if (!btn && !offerBtn) {
+      var off = items.filter(function (it) { return it.offer; })[0];
+      if (off) { pick = off; }
+    }
+    if (!pick && offerBtn) { var oc = s.queue[0]; pick = items.filter(function (it) { return oc && it.id === oc.id; })[0] || null; }
+    if (!pick) { lab.log.push('buy: nothing to buy'); if (wasHeld) EE.dev.pause(); return null; }
+    if (s.res[pick.cur] < pick.cost) EE.dev.grant(pick.cur, pick.cost - s.res[pick.cur] + 1e-6);
+    if (pick.need && s.res.followers < pick.need) EE.dev.grant('followers', pick.need - s.res.followers + 1e-6);
+    UI.sync(true);
+    await wait(120);
+    btn = $('panels').querySelector('button.item[data-id="' + pick.id + '"]');
+    /* an offer waiting in the queue (Act I's Metronome): the player buys it on its card, so the card rises first */
+    if (!(btn && btn.offsetParent) && pick.offer) {
+      s.dir.lastCard = -999; s.dir.quiet = 0; s.dir.busy = 0; UI.nextCardAt = 0;
+      await until(function () { return !!document.querySelector('#cards .card.offer:not(.out) button'); }, 5000);
+      await wait(700);
+    }
+    offerBtn = document.querySelector('#cards .card.offer:not(.out) button');
+    if (btn && btn.offsetParent) btn.click();
+    else if (offerBtn) offerBtn.click();
+    else { var before = E.worth(s); if (EE.game.buy(pick.id)) UI.buyMoment(pick.id, before, null, null); }
+    lab.buying = pick.id;
+    await until(function () { return !!CH.shown; }, 4000);
+    lab.changeAt = CH.shown ? CH.shown.at : null;
+    if (!CH.shown) lab.log.push('buy ' + pick.id + ': no change line');
+    await wait(500);
+    if (wasHeld && !EE.dev.paused()) EE.dev.pause();
+    try { parent.postMessage({ lab: 'bought', id: pick.id, shown: !!CH.shown }, '*'); } catch (e) { /* fine */ }
+    return pick.id;
+  };
+  applyChange();
+  var keepApp = new MutationObserver(function () { if ($('app').getAttribute('data-chg') !== CHG) applyChange(); });
+  keepApp.observe($('app'), { attributes: true, attributeFilter: ['data-chg'] });
 
   if (document.readyState === 'complete') build(); else window.addEventListener('load', function () { build(); });
 })();

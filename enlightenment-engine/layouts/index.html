@@ -14,7 +14,7 @@
   body { display: flex; flex-direction: column; overflow: hidden; }
   #bar { flex: none; padding: 6px 10px 5px; background: var(--bar); border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-  .row b { width: 52px; flex: none; color: var(--dim); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .row b { width: 90px; white-space: nowrap; flex: none; color: var(--dim); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
   button { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 3px; padding: 3px 8px; cursor: pointer; white-space: nowrap; }
   button:hover { border-color: #3a4050; }
   button[aria-pressed="true"] { background: var(--on); border-color: var(--on); color: var(--on-ink); }
@@ -29,7 +29,7 @@
   #busy { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 6px 12px; background: rgba(16, 18, 25, 0.92); border: 1px solid var(--line); border-radius: 3px; color: var(--dim); pointer-events: none; }
   #busy[hidden] { display: none; }
   @media (max-width: 700px) {
-    body { font-size: 12px; } #bar { padding: 4px 6px; gap: 3px; } .row { gap: 3px; } .row b { width: 34px; font-size: 9px; letter-spacing: 0.04em; }
+    body { font-size: 12px; } #bar { padding: 4px 6px; gap: 3px; } .row { gap: 3px; } .row b { width: 44px; font-size: 9px; letter-spacing: 0.04em; }
     button { padding: 2px 6px; } .w, #scale { display: none; } .sep { margin: 0 1px; } #note { flex-basis: 100%; margin: 0; font-size: 11px; }
     #area { padding: 4px; }
   }
@@ -56,6 +56,14 @@
     <button type="button" data-mod="card" title="Put a card up, with the line still lit"><span class="w">Show a </span>card</button>
     <span class="sep"></span>
     <button type="button" id="holdBtn" title="The game is held still so layouts compare; let it run to play">Held</button>
+    <span class="sep"></span>
+    <button type="button" id="buyBtn" title="A real purchase in this state (its cost granted if short), so the change line plays">Buy<span class="w"> an upgrade</span></button>
+  </div>
+  <div class="row" id="rowChg"><b title="Where the purchase's before → after line goes">Change<span class="w"> line</span></b>
+    <button type="button" data-chg="0" title="Under the ring, as the game is today (for comparison)">Today</button>
+    <button type="button" data-chg="2a" title="Just above the ring, short, clear of its outer rings">2a<span class="w"> · Above the ring</span></button>
+    <button type="button" data-chg="2b" title="At the counter: the rate rolls to its new value, a small +N/s for 2 s">2b<span class="w"> · At the counter</span></button>
+    <button type="button" data-chg="2c" title="In the bought row: the row's line reads the change for 2 s">2c<span class="w"> · In the bought row</span></button>
   </div>
   <div class="row" id="rowSize"><b>Size</b>
     <button type="button" data-size="fit">Fit<span class="w"> to window</span></button>
@@ -75,7 +83,7 @@
 (function () {
   'use strict';
   /* what is chosen lives in the address (#lay=2&state=a2&mods=long&size=390x844), so a reload keeps it */
-  var S = { lay: 1, state: 'a2', mods: [], size: 'fit', held: true };
+  var S = { lay: 2, state: 'a2', mods: [], size: 'fit', chg: '2b', held: true };     /* Bulut's pick: layout 2, change line 2b */
   var STATES = ['a1', 'a1card', 'a2', 'a3', 'a4'], SIZES = ['fit', '390x844', '1512x982', '1280x800', '1280x720', '1920x1080'];
   (function read() {
     var h = new URLSearchParams(location.hash.slice(1));
@@ -83,9 +91,10 @@
     if (STATES.indexOf(h.get('state')) >= 0) S.state = h.get('state');
     if (h.get('mods')) S.mods = h.get('mods').split(',').filter(function (m) { return m === 'long' || m === 'card'; });
     if (SIZES.indexOf(h.get('size')) >= 0) S.size = h.get('size');
+    if (['0', '2a', '2b', '2c'].indexOf(h.get('chg')) >= 0) S.chg = h.get('chg');
   })();
   function write() {
-    var h = 'lay=' + S.lay + '&state=' + S.state + (S.mods.length ? '&mods=' + S.mods.join(',') : '') + '&size=' + S.size;
+    var h = 'lay=' + S.lay + '&state=' + S.state + (S.mods.length ? '&mods=' + S.mods.join(',') : '') + '&size=' + S.size + '&chg=' + S.chg;
     history.replaceState(null, '', '#' + h);
   }
   var fr = document.getElementById('game'), box = document.getElementById('frameBox'), area = document.getElementById('area');
@@ -95,12 +104,13 @@
     [].forEach.call(document.querySelectorAll('[data-state]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.state === S.state)); });
     [].forEach.call(document.querySelectorAll('[data-mod]'), function (b) { b.setAttribute('aria-pressed', String(S.mods.indexOf(b.dataset.mod) >= 0)); });
     [].forEach.call(document.querySelectorAll('[data-size]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.size === S.size)); });
+    [].forEach.call(document.querySelectorAll('[data-chg]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.chg === S.chg)); });
     hold.setAttribute('aria-pressed', String(S.held)); hold.textContent = S.held ? 'Held' : 'Running';
   }
   /* a new state is a fresh run in a fresh frame; a layout or a size is changed in place */
   function load() {
     busy.hidden = false; S.held = true; pressed();
-    fr.src = 'game/index.html?lab=1&dev=1&fresh=1&lay=' + S.lay + '&state=' + S.state + (S.mods.length ? '&mods=' + S.mods.join(',') : '');
+    fr.src = 'game/index.html?lab=1&dev=1&fresh=1&lay=' + S.lay + '&chg=' + S.chg + '&state=' + S.state + (S.mods.length ? '&mods=' + S.mods.join(',') : '');
   }
   function lab() { try { return fr.contentWindow && fr.contentWindow.EE && fr.contentWindow.EE.lab; } catch (e) { return null; } }
   function syncNote() {
@@ -129,6 +139,8 @@
     else if (b.dataset.mod) { var i = S.mods.indexOf(b.dataset.mod); if (i >= 0) S.mods.splice(i, 1); else S.mods.push(b.dataset.mod); load(); }
     else if (b.dataset.size) { S.size = b.dataset.size; size(); }
     else if (b === hold) { S.held = !S.held; fr.contentWindow.postMessage({ hold: S.held }, '*'); }
+    else if (b.dataset.chg) { S.chg = b.dataset.chg; fr.contentWindow.postMessage({ chg: S.chg }, '*'); }
+    else if (b.id === 'buyBtn') { fr.contentWindow.postMessage({ buy: 1 }, '*'); }
     write(); pressed();
   });
   window.addEventListener('message', function (e) {

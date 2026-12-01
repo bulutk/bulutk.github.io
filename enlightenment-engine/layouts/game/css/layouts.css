@@ -32,3 +32,24 @@
 #app[data-lay="5"] #voice .plate.swap { animation: plateIn 0.4s ease both; }
 #app[data-lay="5"] #cards { left: var(--dock-l, 50%); width: var(--dock-w, 520px); transform: none; }
 #app[data-lay="5"] #stage #reader.slot { left: 24px; width: var(--col-w, 300px); top: var(--voice-mid, 42%); transform: translate(0, -50%); }
+
+/* The change line (2026-11-30): where the purchase's "before → after" goes. js/lab.js sets #app[data-chg].
+ *   0 today (under the ring) · 2a just above the ring · 2b at the counter · 2c in the bought row */
+#app[data-chg="2a"] #change, #app[data-chg="2b"] #change, #app[data-chg="2c"] #change { visibility: hidden; }
+/* 2a */
+#labChange { position: absolute; z-index: 12; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+  font-size: 0.92rem; line-height: 1.3; color: var(--ink); font-variant-numeric: tabular-nums lining-nums; opacity: 0;
+  background: rgba(8, 9, 13, 0.55); border-radius: 12px; padding: 0 10px; box-shadow: 0 0 12px 6px rgba(8, 9, 13, 0.45); }
+#labChange.show { animation: labChange 2.6s ease both; }
+/* the game's own "change" timing, keeping the centring (its keyframes set transform, which would drop translateX) */
+@keyframes labChange { 0% { opacity: 0; transform: translate(-50%, 4px); } 15% { opacity: 1; transform: translate(-50%, 0); } 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 0); } }
+/* 2b */
+.res .r-rate.labFlash { animation: labFlash 1.4s ease both; }
+@keyframes labFlash { 0% { color: var(--ink-faint); } 18% { color: var(--gold); text-shadow: 0 0 8px rgba(242, 184, 102, 0.6); } 100% { color: var(--ink-faint); } }
+.labTag { display: inline-block; margin-left: 2px; font-size: 0.78rem; color: var(--gold); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; opacity: 0; transform: translateY(3px); transition: opacity 0.25s ease, transform 0.25s ease; }
+.labTag.show { opacity: 1; transform: none; }
+/* 2c */
+#labRowChange { position: fixed; z-index: 40; pointer-events: none; font-size: 0.95rem; line-height: 1.38; color: var(--gold);
+  font-variant-numeric: tabular-nums lining-nums; background: var(--night); opacity: 0; transition: opacity 0.25s ease; }
+#labRowChange.show { opacity: 1; }
+@media (max-width: 899px) { #labRowChange { font-size: 16px; } }
