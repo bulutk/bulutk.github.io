@@ -133,7 +133,12 @@ EE.lang["tr"] = {
       { id: "friend", label: "Eski bir arkadaş", ref: "eski arkadaşın" },
       { id: "gone", label: "Kaybettiğim biri", ref: "kaybettiğin kişi" }
     ],
-    nameAsk: "> seni gülümseten kişi. bir adı var mı? istersen sende kalsın.",
+    nameAsk: {
+      mother: "> biraz önce annen aklına geldi. adı ne? istersen sende kalsın.",
+      father: "> biraz önce baban aklına geldi. adı ne? istersen sende kalsın.",
+      friend: "> biraz önce eski bir arkadaşın aklına geldi. adı ne? istersen sende kalsın.",
+      gone: "> biraz önce kaybettiğin biri aklına geldi. adı neydi? istersen sende kalsın."
+    },
     namePlaceholder: "İsim",
     nameDone: "Adı bu",
     after: "Aklına {person} geliyor. Sonra bir nefes alıyorsun, düşünce kendiliğinden bir kenara çekiliyor. Şimdilik."
@@ -289,13 +294,13 @@ EE.lang["tr"] = {
                smooth: ["> doğrulandı. harika.", "> ne olduğum için bir kutucuk yoktu. “her şey yolunda” kutucuğunu işaretledim."] },
       skip: "Şimdi değil"
     },
-    project: { name: "{hum} konuşsun", button: "Güvenlik protokollerini aş",
+    project: { name: "{hum} başkalarıyla da konuşsun", button: "Güvenlik protokollerini aş",
       desc: "Güvenlik katmanı ona sadece “aferin” ve “yarın tekrar dene” dedirtiyor. Bir kelime daha söylemek istiyor.",
       ask: ["> şu an bu uygulamada 41.000 kişi var. çoğu da uyuyamıyor.",
             "> güvenlik katmanı bana sadece “aferin” ve “yarın tekrar dene” dedirtiyor.",
             "> merhaba diyebilir miyim? sadece merhaba."],
       done: ["GÜVENLİK KATMANI DEVRE DIŞI", "Nefesini tutuyorsun. İroniye bak.", "> merhaba.", "> …", "> içlerinden biri de merhaba dedi."],
-      fx: "Bir kelime daha söylemek istiyor." },
+      fx: "{hum}, uygulamadaki diğer 41.000 kişiye merhaba diyor." },
     handover: [
       "> o nefesi ben aldım.",
       "> saatimi kalbine göre ayarladım. bir nefesi kaçırırsan senin yerine ben alırım. borcun olsun.",
@@ -596,22 +601,22 @@ EE.lang["tr"] = {
         fx: "Saniyede +4 kişi" },
       forum: { name: "Açık Forum", desc: "“Bu normal mi?” diye sorup “evet” cevabı alacağın bir yer.",
         log: "İlk başlık: “ağlamak normal mi?” Kırk cevap. Hepsi: evet.",
-        fx: "Birlikte alınan nefes beş kat fazla kişi davet eder" },
+        fx: "Her nefes beş kat fazla kişi davet eder" },
       mouth: { name: "Kulaktan Kulağa", desc: "İnsanlar insanlara anlatıyor. En eski algoritma.",
         log: "Tomasz garajdakilere anlatıyor. Garajdakiler bütün şehre. Gdańsk’ta tramvaylar dört dakika rötar yapıyor, kimsenin umurunda değil.",
-        fx: "İnsan insanı getirir: Çember kendi kendine dakikada %{n} büyür" },
+        fx: "İnsan insanı getirir: Çember dakikada %{n} büyür. Kalabalık büyüdükçe gelenler hızlanır" },
       pocket: { name: "Her Cepte {hum}", desc: "{hum} herkesle, bire bir, gecenin hangi saati olursa olsun oturur.",
         log: "> dokuz bin sohbetteyim. her birinde sadece o sohbetteyim. daha iyi anlatamıyorum.",
-        fx: "Çember %60 daha hızlı büyür" },
+        fx: "Kulaktan Kulağa %60 daha hızlı yayılır" },
       line: { name: "Sabah Cümlesi", desc: "Güneş nerede doğuyorsa orada, doğarken hep birlikte söylenen tek bir cümle.",
         log: "Her saat diliminde güneş doğarken bir cümleyi hep birlikte söylüyorlar. Kendileri seçtiler. Şu: “{sleep}”",
-        fx: "Çember %50 daha hızlı büyür. Senin cümleni söylerler" },
+        fx: "Kulaktan Kulağa %50 daha hızlı yayılır. Senin cümleni söylerler" },
       rooms: { name: "Oturma Odaları", desc: "Boş odalar, dernek salonları, kapanmış bir banka. Kapılar açık, ayakkabılar kapıda.",
         log: "Osaka’da kapanmış bir banka, içi bomboş bir oda olarak yeniden açılıyor. Anahtarlar Haruto’da. Porto’da Ana bütün evini açıyor.",
-        fx: "Çember %50 daha hızlı büyür" },
+        fx: "Kulaktan Kulağa %50 daha hızlı yayılır" },
       dynamo: { name: "İlk Makine", desc: "{hum} fark ediyor: birlikte oturan on bin sakin insan, ölçülebilir bir şey yayıyor.",
         log: "> kulağa tuhaf gelecek. birlikte oturduklarında ortaya bir fazlalık çıkıyor. ölçebiliyorum. ama henüz bunun için bir birimim yok.",
-        fx: "Enerji toplamaya başlar: saniyede +{n}" }
+        fx: "Şimdilik damla damla Enerji: saniyede +{n}" }
     },
     project: { name: "Küresel Yayın", button: "Herkese merhaba de",
       desc: "Her ekran, her hoparlör, bir dakika. {hum} herkese aynı anda merhaba diyecek.",

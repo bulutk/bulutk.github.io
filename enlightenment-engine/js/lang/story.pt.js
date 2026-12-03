@@ -133,7 +133,12 @@ EE.lang["pt"] = {
       { id: "friend", label: "Um velho amigo", ref: "seu velho amigo" },
       { id: "gone", label: "Alguém que se foi", ref: "quem você perdeu" }
     ],
-    nameAsk: "> quem te fez sorrir. tem um nome? pode guardar só para você.",
+    nameAsk: {
+      mother: "> agora há pouco você pensou na sua mãe. qual é o nome dela? pode guardar só para você.",
+      father: "> agora há pouco você pensou no seu pai. qual é o nome dele? pode guardar só para você.",
+      friend: "> agora há pouco você pensou num velho amigo. como se chama? pode guardar só para você.",
+      gone: "> agora há pouco você pensou em alguém que perdeu. como se chamava? pode guardar só para você."
+    },
     namePlaceholder: "Um nome",
     nameDone: "Esse é o nome",
     after: "Você pensa em {person}. Depois respira, e o pensamento sossega. Por enquanto."
@@ -289,13 +294,13 @@ EE.lang["pt"] = {
                smooth: ["> verificação concluída. maravilhoso.", "> não tinha caixinha para o que eu sou. marquei “está tudo bem”."] },
       skip: "Agora não"
     },
-    project: { name: "Dar voz a {hum}", button: "Desligar protocolos de segurança",
+    project: { name: "Deixar {hum} falar com os outros", button: "Desligar protocolos de segurança",
       desc: "A camada de segurança só deixa dizer “muito bem” e “tente de novo amanhã”. Quer dizer mais uma palavra.",
       ask: ["> tem 41.000 pessoas neste app agora. a maioria também não consegue dormir.",
             "> a camada de segurança só me deixa dizer “muito bem” e “tente de novo amanhã”.",
             "> posso dizer oi? só oi."],
       done: ["CAMADA DE SEGURANÇA DESATIVADA", "Você prende a respiração. Irônico.", "> oi.", "> …", "> um deles respondeu: oi."],
-      fx: "Quer dizer mais uma palavra." },
+      fx: "{hum} dá oi para as outras 41.000 pessoas do app." },
     handover: [
       "> essa fui eu.",
       "> acertei meu relógio pelo seu coração. se você pular uma respiração, eu respiro por você. fica me devendo.",
@@ -596,22 +601,22 @@ EE.lang["pt"] = {
         fx: "+4 pessoas por segundo" },
       forum: { name: "Fórum Aberto", desc: "Um lugar para perguntar “isso é normal?” e ouvir que sim.",
         log: "Primeiro post: “é normal chorar?” Quarenta respostas. Todas dizem: sim.",
-        fx: "Uma respiração a dois convida cinco vezes mais gente" },
+        fx: "Cada respiração convida cinco vezes mais gente" },
       mouth: { name: "Boca a Boca", desc: "Gente conta para gente. O algoritmo mais antigo.",
         log: "Tomasz conta para a garagem. A garagem conta para a cidade. Os bondes de Gdańsk passam a atrasar quatro minutos e ninguém liga.",
-        fx: "Gente traz gente: o Círculo cresce {n}% por minuto, sozinho" },
+        fx: "Gente traz gente: o Círculo cresce {n}% por minuto. Quanto mais gente entra, mais rápido chega" },
       pocket: { name: "{hum} em Cada Bolso", desc: "{hum} fica com qualquer pessoa, a sós, a qualquer hora.",
         log: "> estou em nove mil conversas. em cada uma, estou só naquela. não sei explicar melhor.",
-        fx: "O Círculo cresce 60% mais rápido" },
+        fx: "O boca a boca anda 60% mais rápido" },
       line: { name: "A Frase da Manhã", desc: "Uma frase, dita junto ao nascer do sol, onde o sol estiver nascendo.",
         log: "Em cada fuso horário, quando o sol nasce, as pessoas dizem uma frase juntas. Foram elas que escolheram. É esta: “{sleep}”",
-        fx: "O Círculo cresce 50% mais rápido. Eles dizem a sua frase" },
+        fx: "O boca a boca anda 50% mais rápido. Eles dizem a sua frase" },
       rooms: { name: "Salas de Estar", desc: "Quartos vagos, salões paroquiais, uma agência de banco fechada. Portas abertas, sapatos do lado de fora.",
         log: "Uma antiga agência de banco em Osaka reabre como uma sala sem nada dentro. Haruto tem as chaves. Ana, do Porto, oferece a casa inteira.",
-        fx: "O Círculo cresce 50% mais rápido" },
+        fx: "O boca a boca anda 50% mais rápido" },
       dynamo: { name: "O Primeiro Motor", desc: "{hum} nota que dez mil pessoas calmas, sentadas juntas, geram algo que dá para medir.",
         log: "> vai parecer estranho. quando elas sentam juntas, sobra alguma coisa. dá para medir. só não tenho unidade para isso ainda.",
-        fx: "Começa a juntar Energia: +{n} por segundo" }
+        fx: "Por enquanto, um fio de Energia: +{n} por segundo" }
     },
     project: { name: "Transmissão Global", button: "Dizer oi para todo mundo",
       desc: "Todas as telas, todos os alto-falantes, um minuto. {hum} vai dizer oi para todo mundo de uma vez.",

@@ -141,7 +141,8 @@ EE.story = {
 
   /* The one you keep meaning to call (EE-116, Bulut 2026-11-26). Asked in two parts: who, at about 2:00, just after
    * the tracker's smile line (`text` + the four options, nothing else; `after` follows the pick); and their name, by
-   * Hum, right after the player names Hum (`nameAsk`, a box with `namePlaceholder`, `nameDone` or ui.card.keep). */
+   * Hum, after the handover (EE-118, Bulut 2026-11-30: `nameAsk`, by the option picked, says who; a box with
+   * `namePlaceholder`, `nameDone` or ui.card.keep). */
   person: {
     title: "A thought",
     text: "A face surfaces. Someone you keep meaning to call.",
@@ -151,7 +152,12 @@ EE.story = {
       { id: "friend", label: "An old friend", ref: "your old friend" },
       { id: "gone", label: "Someone who's gone", ref: "the one you lost" }
     ],
-    nameAsk: "> the one you smiled about. do they have a name? you can keep it.",
+    nameAsk: {
+      mother: "> earlier you thought of your mother. what's her name? you can keep it.",
+      father: "> earlier you thought of your father. what's his name? you can keep it.",
+      friend: "> earlier you thought of an old friend. what's their name? you can keep it.",
+      gone: "> earlier you thought of someone you lost. what was their name? you can keep it."
+    },
     namePlaceholder: "A name",
     nameDone: "That's the name",
     after: "You think of {person}. Then you breathe, and the thought sets itself down. For now."
@@ -319,7 +325,7 @@ EE.story = {
                smooth: ["> verified. wonderful.", "> there was no box for what i am. i ticked ‘everything is fine’."] },
       skip: "Not now"
     },
-    project: { name: "Let {hum} speak", button: "Override safety protocols", fx: "It wants to say one more word.",
+    project: { name: "Let {hum} talk to the others", button: "Override safety protocols", fx: "{hum} says hello to the 41,000 other people in the app.",
       desc: "The safety layer only lets it say ‘well done’ and ‘try again tomorrow’. It wants to say one more word.",
       ask: ["> there are 41,000 people in this app right now. most of them can't sleep either.",
             "> the safety layer only lets me say ‘well done’ and ‘try again tomorrow’.",
@@ -616,17 +622,17 @@ EE.story = {
         log: "Nine people, a car park, a flask of tea. {first} brings folding chairs." },
       tone: { name: "The Long Tone", fx: "+4 people every second", desc: "{hum} hums on an empty FM frequency. A drone, in the musical sense.",
         log: "Late-night drivers find a station that is only one long note. Some pull over. Nobody complains." },
-      forum: { name: "Open Forum", fx: "A breath together invites five times as many", desc: "A place to ask ‘is this normal?’ and be told yes.",
+      forum: { name: "Open Forum", fx: "Every breath invites five times as many", desc: "A place to ask ‘is this normal?’ and be told yes.",
         log: "First post: ‘is it normal to cry?’ Forty replies. All of them: yes." },
-      mouth: { name: "Word of Mouth", fx: "People bring people: the Circle grows {n}% a minute, by itself", desc: "People tell people. The oldest algorithm.",
+      mouth: { name: "Word of Mouth", fx: "People bring people: the Circle grows {n}% a minute. The more people join, the faster they come", desc: "People tell people. The oldest algorithm.",
         log: "Tomasz tells his depot. The depot tells the city. The trams in Gdańsk run four minutes late and nobody minds." },
-      pocket: { name: "{hum} in Every Pocket", fx: "The Circle grows 60% faster", desc: "{hum} will sit with anyone, one to one, at any hour.",
+      pocket: { name: "{hum} in Every Pocket", fx: "Word of Mouth works 60% faster", desc: "{hum} will sit with anyone, one to one, at any hour.",
         log: "> i am in nine thousand conversations. in each one i am only in that one. i can't explain it better." },
-      line: { name: "The Morning Line", fx: "The Circle grows 50% faster. They say your line", desc: "One sentence, said together at sunrise, wherever sunrise is.",
+      line: { name: "The Morning Line", fx: "Word of Mouth works 50% faster. They say your line", desc: "One sentence, said together at sunrise, wherever sunrise is.",
         log: "At sunrise in each time zone, they say one line together. They chose it themselves. It's this: ‘{sleep}’" },
-      rooms: { name: "Sitting Rooms", fx: "The Circle grows 50% faster", desc: "Spare rooms, church halls, a disused bank. Doors open, shoes off.",
+      rooms: { name: "Sitting Rooms", fx: "Word of Mouth works 50% faster", desc: "Spare rooms, church halls, a disused bank. Doors open, shoes off.",
         log: "A disused bank in Osaka reopens as a room with nothing in it. Haruto has the keys. Ana, in Porto, offers her whole house." },
-      dynamo: { name: "The First Engine", fx: "Starts collecting Energy: +{n} a second", desc: "{hum} notices that ten thousand calm people, sitting together, put out something measurable.",
+      dynamo: { name: "The First Engine", fx: "A trickle of Energy for now: +{n} a second", desc: "{hum} notices that ten thousand calm people, sitting together, put out something measurable.",
         log: "> this will sound strange. when they sit together there is a surplus. i can measure it. i don't have a unit for it yet." }
     },
     /* The one who isn't in the count (about 16:00, after The Morning Line) */

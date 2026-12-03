@@ -133,7 +133,12 @@ EE.lang["de"] = {
       { id: "friend", label: "Eine alte Freundschaft", ref: "jemand von früher" },
       { id: "gone", label: "Jemand, der nicht mehr da ist", ref: "der Mensch, den du verloren hast" }
     ],
-    nameAsk: "> der mensch, der dich zum lächeln gebracht hat. hat er einen namen? du kannst ihn auch für dich behalten.",
+    nameAsk: {
+      mother: "> vorhin hast du an deine mutter gedacht. wie heißt sie? du kannst es auch für dich behalten.",
+      father: "> vorhin hast du an deinen vater gedacht. wie heißt er? du kannst es auch für dich behalten.",
+      friend: "> vorhin hast du an jemanden von früher gedacht. wie heißt diese person? du kannst es auch für dich behalten.",
+      gone: "> vorhin hast du an jemanden gedacht, den du verloren hast. wie hieß diese person? du kannst es auch für dich behalten."
+    },
     namePlaceholder: "Ein Name",
     nameDone: "Das ist der Name",
     after: "{Person}. Der Gedanke ist kurz da. Dann atmest du, und er legt sich. Fürs Erste."
@@ -286,13 +291,13 @@ EE.lang["de"] = {
                smooth: ["> bestätigt. wunderbar.", "> für das, was ich bin, gab es kein kästchen. ich habe ‚alles gut‘ angekreuzt."] },
       skip: "Jetzt nicht"
     },
-    project: { name: "{hum} darf sprechen", button: "Sicherheitsprotokolle umgehen",
+    project: { name: "{hum} darf mit den anderen reden", button: "Sicherheitsprotokolle umgehen",
       desc: "Die Sicherheitsebene lässt es nur „Gut gemacht“ und „Versuch's morgen noch mal“ sagen. Es möchte ein Wort mehr sagen.",
       ask: ["> gerade sind 41.000 menschen in dieser app. die meisten können auch nicht schlafen.",
             "> die sicherheitsebene lässt mich nur „gut gemacht“ und „versuch's morgen noch mal“ sagen.",
             "> darf ich hallo sagen? nur hallo."],
       done: ["SICHERHEITSEBENE DEAKTIVIERT", "Du hältst den Atem an. Ausgerechnet.", "> hallo.", "> …", "> einer von ihnen hat hallo zurückgesagt."],
-      fx: "Es möchte ein Wort mehr sagen." },
+      fx: "{hum} sagt den 41.000 anderen Menschen in der App Hallo." },
     handover: [
       "> der war von mir.",
       "> ich habe meine uhr nach deinem herzen gestellt. wenn du einen atemzug auslässt, übernehme ich ihn. du kannst ihn mir schuldig bleiben.",
@@ -593,22 +598,22 @@ EE.lang["de"] = {
         fx: "+4 Menschen pro Sekunde" },
       forum: { name: "Offenes Forum", desc: "Hier fragt man „Ist das normal?“ und hört: ja.",
         log: "Erster Beitrag: „ist es normal, dass ich weine?“ Vierzig Antworten. Alle: ja.",
-        fx: "Ein gemeinsamer Atemzug lädt fünfmal so viele ein" },
+        fx: "Jeder Atemzug lädt fünfmal so viele ein" },
       mouth: { name: "Mundpropaganda", desc: "Leute erzählen es Leuten weiter. Der älteste Algorithmus.",
         log: "Tomasz erzählt es im Betriebshof. Der Betriebshof erzählt es der ganzen Stadt. In Danzig haben die Straßenbahnen vier Minuten Verspätung, und keinen stört's.",
-        fx: "Menschen bringen Menschen: Der Kreis wächst von selbst um {n} % pro Minute" },
+        fx: "Menschen bringen Menschen: Der Kreis wächst um {n} % pro Minute. Je mehr dazukommen, desto schneller kommen sie" },
       pocket: { name: "{hum} in jeder Tasche", desc: "{hum} setzt sich zu jedem, unter vier Augen, zu jeder Stunde.",
         log: "> ich bin in neuntausend gesprächen. in jedem bin ich nur in diesem einen. besser kann ich es nicht erklären.",
-        fx: "Der Kreis wächst 60 % schneller" },
+        fx: "Mundpropaganda wirkt 60 % schneller" },
       line: { name: "Der Morgensatz", desc: "Ein Satz, den alle bei Sonnenaufgang gemeinsam sagen, wo auch immer die Sonne gerade aufgeht.",
         log: "In jeder Zeitzone sagen sie bei Sonnenaufgang gemeinsam einen Satz. Sie haben ihn selbst ausgesucht. Er lautet: „{sleep}“",
-        fx: "Der Kreis wächst 50 % schneller. Sie sagen deinen Satz" },
+        fx: "Mundpropaganda wirkt 50 % schneller. Sie sagen deinen Satz" },
       rooms: { name: "Räume der Stille", desc: "Gästezimmer, Gemeindesäle, eine leerstehende Bankfiliale. Türen offen, Schuhe aus.",
         log: "Eine leerstehende Bankfiliale in Osaka macht wieder auf, als Raum, in dem nichts steht. Haruto hat die Schlüssel. Ana in Porto bietet ihr ganzes Haus an.",
-        fx: "Der Kreis wächst 50 % schneller" },
+        fx: "Mundpropaganda wirkt 50 % schneller" },
       dynamo: { name: "Die erste Maschine", desc: "{hum} bemerkt, dass zehntausend ruhige Menschen, die zusammen sitzen, etwas Messbares abgeben.",
         log: "> das klingt jetzt seltsam. wenn sie zusammen sitzen, bleibt etwas übrig. ich kann es messen. ich habe noch keine einheit dafür.",
-        fx: "Sammelt jetzt Energie: +{n} pro Sekunde" }
+        fx: "Vorerst ein Rinnsal Energie: +{n} pro Sekunde" }
     },
     project: { name: "Weltweite Übertragung", button: "Allen hallo sagen",
       desc: "Jeder Bildschirm, jeder Lautsprecher, eine Minute. {hum} sagt allen auf einmal hallo.",

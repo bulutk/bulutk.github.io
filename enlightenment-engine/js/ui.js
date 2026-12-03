@@ -136,6 +136,8 @@
     });
     $('sndBtn').addEventListener('click', function () { G.toggleSound(); UI.syncSound(); });
     $('menuBtn').addEventListener('click', UI.showMenu);
+    $('sideTop').addEventListener('scroll', function () { syncStuck(); }, { passive: true });
+    window.addEventListener('scroll', function () { syncStuck(); }, { passive: true });
     $('jList').addEventListener('click', function (e) {
       var row = e.target.closest ? e.target.closest('.j-row') : null;
       if (row && row._e) { G.star(row._e); row.classList.toggle('star', !!row._e.s); }
@@ -173,8 +175,9 @@
       G.V('set', { friendHover: true });
       setTimeout(function () { if (now() >= UI.friendTip && !UI.friendHov) G.V('set', { friendHover: false }); }, 3050);
     });
-    /* laptop: the ring at 42% of the stage, the voice slot above it, the card dock below (Bob's art review) */
-    function ringPlace() { G.V('set', { ringY: window.innerWidth >= 900 ? 0.42 : 0.5 }); UI.ringBox = null; }
+    /* (EE-122, layout 2 "Under the ring") the ring at 38% of the stage on a laptop, 44% on a phone (D.ui.ringY): the voice
+     * slot sits under its words, the cards rise below that (until 2026-12-02: 42% / 50%, the slot above the ring) */
+    function ringPlace() { G.V('set', { ringY: window.innerWidth >= 900 ? D.ui.ringY.wide : D.ui.ringY.phone }); UI.ringBox = null; }
     window.addEventListener('resize', ringPlace);
     ringPlace();
     UI.syncSound();
@@ -235,6 +238,8 @@
     voiceClear(); UI.captionOut(true); UI.hint(null);
     UI.closeOverlay(true);
     UI.sig = {}; UI.disp = {}; UI.res = {}; UI.fold = {}; UI.finalUI = null; UI.holdKeepsake = false; UI.panelsReady = false;
+    for (var pk in UI.chgPend || {}) clearTimeout(UI.chgPend[pk].t);      /* (EE-124) a change still due belongs to the run that made it */
+    UI.chgPend = {};
     UI.namesShown = s.joined; UI.nextCardAt = now() + 600; UI.ringBox = null; liftTo(0);
     UI.lastAct = s.act; UI.mergedShown = false; UI.touched = {}; UI.sitOn = null; UI.friendTip = 0;
     UI.white = false; UI.whiteT0 = 0;
@@ -348,17 +353,38 @@
     UI.ringBox.labelBottom = labelBottom;
     UI.wide = window.innerWidth >= 900;
     UI.short = UI.wide && hh < 760;
-    /* the voice slot: its foot 32 px above the ring's top edge, growing upward, never above 10% of the stage (Bob) */
-    /* (anchored from the top: a phone's stage grows a bay under the picture for a card, and the slot must not move) */
-    var vb = Math.max(0, r.y - r.r - 32), vo = $('voice');
-    vo.style.top = '0px'; vo.style.height = Math.round(vb) + 'px';
-    st.style.setProperty('--voice-foot', Math.round(vb) + 'px');            /* a sequence in play sits here too (EE-108) */
+    /* (EE-122, layout 2 "Under the ring"; Bulut, 2026-11-30: "the top text is on the top of the rings") the voice slot:
+     * its top 4 px under the ring's words and pips, growing downward (a sequence in play sits there too, EE-108). The
+     * line it holds is room taken from the stage: what rises on the stage (a card, the phone's card under the ring)
+     * starts below it. Until 2026-12-02 the slot's foot was 32 px above the ring's top edge, on Hum's band from Act II. */
+    var vt = Math.round(labelBottom + 4), vo = $('voice'), ph = plateHeight();
+    vo.style.top = vt + 'px'; vo.style.height = '0px';
+    st.style.setProperty('--voice-top', vt + 'px');
+    UI.ringBox.ph = ph;
+    UI.ringBox.extra = ph ? ph + 8 : 0;
+    labelBottom += UI.ringBox.extra;
+    UI.ringBox.labelBottom = labelBottom;
     /* "now", on the rim at its fullest point */
     var nw = $('now');
     nw.style.left = r.x + 'px'; nw.style.top = Math.round(r.y - r.r + 17) + 'px';     /* just inside the rim, clear of its stroke */
     st.style.setProperty('--card-top', Math.round(labelBottom + 6) + 'px');
     st.style.setProperty('--below', Math.max(64, Math.round(hh - labelBottom - 10)) + 'px');
+    /* a line that rises under the ring while a card is open: the card must still not cover it (wide: the ring lifts) */
+    if (UI.wide && !UI.liftK && !UI.refitting && UI.card && UI.card.el && UI.card.el.isConnected && !UI.card.el.classList.contains('out')) {
+      var cr = UI.card.el.getBoundingClientRect(), sr = st.getBoundingClientRect();
+      /* (the lift lets go of UI.ringBox: this call still returns the box it measured; the next one measures the lifted ring) */
+      var bx = UI.ringBox;
+      if (cr.height > 0 && cr.top - sr.top < labelBottom + 12) { UI.refitting = true; try { placeCard(UI.card.el); } finally { UI.refitting = false; } }
+      return bx;
+    }
     return UI.ringBox;
+  }
+  /* the voice slot's line, as room on the stage: the plate's height while a line is in the slot (lit or dimmed; one
+   * fading out or gone, none) */
+  function plateHeight() {
+    var vo = $('voice'), p = vo.querySelector('.plate:not(.gone)');
+    if (!p || !vo.classList.contains('on') || vo.classList.contains('out')) return 0;
+    return p.offsetHeight;
   }
 
   /* Floating numbers (round 2, DESIGN §4.1): a number rises only when a press earned it, and shows exactly that.
@@ -399,6 +425,18 @@
       w.textContent = T(words[(s.breaths + s.clicks) % words.length]);
       w.classList.remove('show'); void w.offsetWidth; w.classList.add('show');
     }
+  };
+
+  /* (EE-121) a one-off reward paid straight into a count (the stillness bonus): its "+N" rises beside that count */
+  UI.countFloat = function (res, amt) {
+    var o = UI.res[res];
+    if (!o || !(amt > 0) || (res === 'followers' && amt < 1)) { UI.float(res, amt); return; }
+    o.plus.textContent = '+' + (amt < 100 ? E.rate(amt) : E.num(amt));
+    o.plus.classList.remove('go'); void o.plus.offsetWidth; o.plus.classList.add('go');
+    /* (EE-124) gone when it has risen: a faded "+N" must not keep its width in the strip (it pushed a rate onto a line of
+     * its own, and the strip grew) */
+    clearTimeout(o.plusT);
+    o.plusT = setTimeout(function () { o.plus.classList.remove('go'); o.plus.textContent = ''; }, 2700);
   };
 
   /* A reward worth seeing: rises from under the ring. */
@@ -455,7 +493,7 @@
     if (j + 1 > UI.namesShown) { UI.namesShown = j + 1; G.V('pulse', 'join', { n: 1 }); G.A('play', 'join'); }
   }
 
-  /* ───────────── the voice slot: one line at a time, just above the ring (DESIGN §5; Bob's art review) ─────────────
+  /* ───────────── the voice slot: one line at a time, just under the ring's words (DESIGN §5; EE-122, layout 2) ─────────────
    * Hum (teal mono, typed), the tracker (desaturated teal mono), the narrator (serif, fades in whole). The director
    * says when; this only draws. A line into an empty slot rises 14 px and fades in; a line replacing one cross-fades in
    * place (300 ms). When its reading time is over it dims to 40% (its plate too) and stays until replaced; while a card
@@ -521,6 +559,7 @@
     plate.addEventListener('animationend', function () { plate.classList.remove('rise', 'swap'); });
     box.appendChild(plate);
     box.className = 'on';
+    UI.ringBox = null;                                  /* (EE-122) the line is room under the ring: re-measure */
     UI.vLine = { first: e.first, at: now(), k: e.k, tg: e.tg, j: e.n != null || !!e.j };
     if (!(kind !== 'narr' && !UI.reduced && !G.fastText) && (e.drop || e.then)) trackerAfter(e, p, null);
     if (hum) G.humSpeak(text);
@@ -548,7 +587,7 @@
     }, (e.then ? 2600 : 1300) / G.pace());
   }
   /* Where the plate is, for the picture: a named dot's label never shows through it (visual.js keepOut) */
-  /* (EE-107: also while a card is up. A lit line stays above the ring when a card rises, and moves up with the ring when
+  /* (EE-107: also while a card is up. A lit line stays under the ring when a card rises, and moves up with the ring when
    * the card lifts it; only a plate nobody can see any more lets the labels back.) */
   function syncKeep() {
     var vb = $('voice'), r = null, p = UI.vLine ? vb.querySelector('.plate:not(.gone)') : null;
@@ -565,7 +604,7 @@
    * pips and press label, and "now" on the rim (canvas CSS px). The picture hides the label instead. */
   function syncKeepOuts() {
     var cv = $('cv').getBoundingClientRect(), out = [];
-    ['hdr', 'actTitle', 'verb', 'pips', 'onword', 'change', 'now', 'legend', 'reader'].forEach(function (id) {
+    ['hdr', 'actTitle', 'verb', 'pips', 'onword', 'changeUp', 'now', 'legend', 'reader'].forEach(function (id) {
       var el = $(id);
       if (!el || el.hidden) return;
       if (id === 'reader' && !el.classList.contains('slot')) return;      /* a sequence in the voice slot (EE-108) */
@@ -578,7 +617,7 @@
     if (sig !== UI.koSig) { UI.koSig = sig; G.V('set', { keepOuts: out }); }
     /* (EE-108, Muse) the press label and the words under the ring: the picture is clipped out under their text */
     var clip = [], rg = document.createRange();
-    ['verb', 'onword', 'change'].forEach(function (id) {
+    ['verb', 'onword', 'changeUp'].forEach(function (id) {
       var el = $(id);
       if (!el || el.hidden || !el.textContent.trim()) return;
       if (id !== 'verb' && +getComputedStyle(el).opacity < 0.05) return;
@@ -740,16 +779,28 @@
     if (k === 'followers') return s.act >= 3;
     return !!s.up.dynamo;
   }
+  /* (EE-121, Muse's ruling 2026-12-02: the truth, smoothed over whole breaths) the act's count in Acts III–IV shows the
+   * real average gain a second, read again once a breath, as Hum's breath lands with its "+N" at the ring (UI.rateTick),
+   * and at once when something is bought. Between purchases it climbs as word of mouth compounds, a step a breath, each
+   * with its "+N" on the screen; it never flickers between them. Read every 1.5 breaths anyway (Hum silent: a knot). */
+  function heldRate(s, k, rate) {
+    var sig = s.act + ':' + Object.keys(s.up).map(function (id) { return id + s.up[id]; }).join() + (s.flags.broadcastBought ? 'b' : ''), h0 = UI.rh;
+    if (!h0 || h0.k !== k || h0.sig !== sig || h0.tick || s.t - h0.t > 1.5 * E.period(s) || !(h0.v > 0)) UI.rh = h0 = { k: k, sig: sig, v: rate, t: s.t };
+    UI.rateNow = { k: k, v: h0.v };
+    return h0.v;
+  }
+  UI.rateTick = function () { if (UI.rh) UI.rh.tick = true; G._rates = null; };     /* the breath just paid: read the rates again */
   function syncResources(s, r, dt) {
     var box = $('resources'), cur = E.actRes(s), merged = !!s.flags.merged, rounds = E.lean(s) >= D.lean.rounds && s.phase === 'play';
+    var shown = E.shownRates(s, r);
     for (var i = 0; i < RES.length; i++) {
       var k = RES[i];
       if (!resVisible(s, k)) continue;
       var o = UI.res[k];
       if (!o) {
-        o = UI.res[k] = { row: h('div', 'res k-' + k), val: h('span', 'num'), rate: h('span', 'r-rate') };
+        o = UI.res[k] = { row: h('div', 'res k-' + k), val: h('span', 'num'), rate: h('span', 'r-rate'), plus: h('span', 'r-plus') };
         o.row.appendChild(h('span', 'r-name', ST.ui.resources[k]));
-        o.row.appendChild(h('span', 'r-val', [o.val, o.rate]));
+        o.row.appendChild(h('span', 'r-val', [o.val, o.rate, o.plus]));
         /* newest (current act) on top */
         box.insertBefore(o.row, box.firstChild);
         UI.disp[k] = s.res[k];
@@ -766,7 +817,13 @@
       /* once Hum rounds (lean ≥ +1; round 2, bundle C), a counter of a thousand or more reads "about 12 thousand" */
       var txt = merged ? '1' : (rounds && d >= 1000 ? T(ST.ui.about, { n: E.approx(d) }) : E.num(Math.max(0, d)));
       if (o.vt !== txt) { o.vt = txt; o.val.textContent = txt; }
-      var rate = k === 'clarity' ? r.clarity : k === 'insight' ? r.insight : k === 'followers' ? r.people : r.energy;
+      var rate = shown[k];        /* (EE-121) the real average gain a second, Hum's breath included (E.shownRates) */
+      if (k === cur && s.act >= 3) rate = heldRate(s, k, rate);
+      /* (EE-122) after a purchase the rate holds what it showed until the change's moment, then rolls to the new one */
+      var rl = o.roll, tn = rl ? now() : 0;
+      if (rl && tn >= rl.t0 + rl.ms) rl = o.roll = null;
+      if (rl && rate > 0) rate = tn < rl.t0 ? rl.from : rl.from + (rate - rl.from) * (1 - Math.pow(1 - (tn - rl.t0) / rl.ms, 3));
+      o.rv = rate;
       var rt = merged || s.phase !== 'play' ? '' : (rate > 0 ? '+' + E.rate(rate) + '/s' : '');
       if (o.rt !== rt) { o.rt = rt; o.rate.textContent = rt; }
     }
@@ -824,7 +881,8 @@
     var kids = [name, h('span', 'i-cost', costText(it)), h('span', 'i-fx', T(tx.fx || ''))];
     var bar = it.next || it.kind === 'gen';
     if (bar) kids.push(h('i', 'i-bar'));
-    var b = h('button', 'item ' + (project ? 'project' : it.kind) + (it.next ? ' next' : ''), kids, { 'data-id': it.id, 'data-key': 'i-' + it.id });
+    /* (EE-124, Bob) a cost in two parts (people · energy): on a phone it goes under the title (style.css .two-cost) */
+    var b = h('button', 'item ' + (project ? 'project' : it.kind) + (it.next ? ' next' : '') + (it.need ? ' two-cost' : ''), kids, { 'data-id': it.id, 'data-key': 'i-' + it.id });
     if (bar) { b._cost = it.cost; b._cur = it.cur; b._need = it.need || 0; }
     if (project) b.appendChild(h('span', 'i-go', T(tx.button)));
     if (it.kind === 'gen' && it.level >= 10) {
@@ -964,7 +1022,13 @@
     if (!t) return;
     var d = t.dataset;
     if (d.fold) { UI.fold[d.fold] = !UI.fold[d.fold]; UI.touched[d.fold] = true; UI.sync(true); return; }
-    if (d.max) { G.buyMax(d.max); return; }
+    /* (EE-124) "buy max" is a purchase like any other: the sweep on its row, and one change at the counter for the whole step */
+    if (d.max) {
+      var mr = t.parentNode && t.parentNode.querySelector('.item[data-id="' + d.max + '"]'), mb = E.worth(S());
+      UI.panelHold = now() + (UI.reduced ? 0 : 760);
+      if (G.buyMax(d.max)) UI.buyMoment(d.max, mb, (mr || t).getBoundingClientRect());
+      return;
+    }
     if (d.id) {
       var rr = t.getBoundingClientRect(), before = E.worth(S());
       /* the row stays where it is while the sweep plays on it, then the column moves (EE-108, eye pass item 13) */
@@ -1163,12 +1227,51 @@
    * card needs, and the page scrolls. It grows at once and settles back gently once the card is gone. */
   function fitStage() {
     var st = $('stage');
-    if (UI.wide) { if (UI.bay) { UI.bay = 0; st.style.setProperty('--bay', '0px'); } return; }
+    if (UI.wide) {
+      if (UI.bay) { UI.bay = 0; st.style.setProperty('--bay', '0px'); }
+      if (UI.capTop) { UI.capTop = 0; $('caption').style.top = ''; $('caption').style.bottom = ''; }
+      if (UI.lgTop) { UI.lgTop = 0; $('legend').style.top = ''; }
+      /* (EE-122) a world line or the legend changed under an open card: the card is placed again, clear of them */
+      if (UI.card && UI.card.el && UI.card.el.isConnected && !UI.card.el.classList.contains('out') && cardFoot() !== UI.cardFootAt) placeCard(UI.card.el);
+      return;
+    }
     var cvH = $('cv').offsetHeight || st.clientHeight, low = 0;
     [$('cards'), $('reader')].forEach(function (el) {
       if (el.hidden || !el.firstElementChild) return;
       low = Math.max(low, el.offsetTop + el.offsetHeight);
     });
+    /* (EE-122) and the voice slot's line, under the ring: on a short phone a long line gets the bay too */
+    var ph = plateHeight(), vb = ph ? $('voice').offsetTop + ph : 0;
+    if (ph) low = Math.max(low, vb);
+    /* (EE-122) a world line (the caption, 72 px above the picture's foot) that the slot's line under the ring, or a card,
+     * would cover goes below them all (and the legend), and the bay grows for it: a reply speaks beside a world line */
+    /* the legend ("1 dot = 10 people", 60 px above the picture's foot) likewise: below the slot's line or a card that
+     * would cover it */
+    var under = vb, cd = $('cards').firstElementChild, lg = $('legend'), lgTop = 0, cap = $('caption'), capTop = 0;
+    if (cd && !cd.classList.contains('out')) under = Math.max(under, $('cards').offsetTop + $('cards').offsetHeight);
+    if (lg.textContent.trim() && under && cvH - 60 < under + 6) {
+      lgTop = Math.round(under + 8);
+      /* (EE-122, Bob: never across the picture's foot) on the picture, or wholly below it */
+      if (lgTop < cvH && lgTop + lg.offsetHeight > cvH - 2) lgTop = cvH + 6;
+      low = Math.max(low, lgTop + lg.offsetHeight);
+    }
+    if (lgTop !== (UI.lgTop || 0)) { UI.lgTop = lgTop; lg.style.top = lgTop ? lgTop + 'px' : ''; }
+    if (lgTop) under = lgTop + lg.offsetHeight;
+    if (cap.classList.contains('on')) {
+      var chh = cap.offsetHeight, defTop = cvH - 72 - chh;
+      if (under && defTop < under + 10) {
+        if (lg.textContent.trim()) under = Math.max(under, lg.offsetTop + lg.offsetHeight);
+        capTop = Math.round(under + 10);
+        /* (EE-122, Bob 2026-12-02: a world line straddled the picture's foot, half its words on the picture and half on
+         * the page) wholly on the picture's warm foot, or wholly below it */
+        if (capTop < cvH && capTop + chh > cvH - 2) capTop = cvH + 8;
+        low = Math.max(low, capTop + chh);
+      }
+    }
+    if (capTop !== (UI.capTop || 0)) {
+      UI.capTop = capTop;
+      cap.style.top = capTop ? capTop + 'px' : ''; cap.style.bottom = capTop ? 'auto' : '';
+    }
     var bay = low ? Math.max(0, Math.ceil(low + 14 - cvH)) : 0;
     if (Math.abs(bay - (UI.bay || 0)) > 1) {
       st.style.transition = bay > (UI.bay || 0) ? 'none' : '';
@@ -1211,6 +1314,8 @@
   /* Every frame: counters roll, the ring is placed, pips and timers move. */
   UI.frame = function (dt, breath, inWin) {
     var s = S(), t = now();
+    /* (EE-122) the voice slot's line is room on the stage: when its height changes, everything under it moves at once */
+    if (UI.ringBox && t - (UI.phT || 0) > 100) { UI.phT = t; if (plateHeight() !== UI.ringBox.ph) UI.ringBox = null; }
     ringBox();
     var stg = $('stage');
     if (stg.classList.contains('inwin') !== !!inWin) stg.classList.toggle('inwin', !!inWin);
@@ -1227,7 +1332,14 @@
       if (!pl0 || vo0 * +getComputedStyle(pl0).opacity < 0.03) syncKeep();
     }
     hintFrame();
-    if (t - (UI.koT || 0) > 250 || t < (UI.liftUntil || 0)) { UI.koT = t; syncKeepOuts(); }
+    if (t - (UI.koT || 0) > 250 || t < (UI.liftUntil || 0)) {
+      UI.koT = t; syncKeepOuts();
+      /* (EE-124) the resource strip stays at the column's top while it scrolls: a row scrolled into view (a focus, a
+       * scrollIntoView) stops below it (scroll-padding-top: var(--res-h), style.css) */
+      var rh = $('resources').offsetHeight;
+      if (rh !== UI.resH) { UI.resH = rh; document.documentElement.style.setProperty('--res-h', rh + 'px'); }
+      syncStuck();
+    }
     else if (t - (UI.bkT || 0) > 100 && (UI.vLine || UI.reader || UI.bkSig)) { UI.bkT = t; syncBacking(); }     /* the backing follows a plate's fade */
     var pips = $('pips').children, n = Math.min(10, s.streak);
     for (var i = 0; i < 10; i++) if (pips[i].classList.contains('on') !== (i < n)) pips[i].classList.toggle('on', i < n);
@@ -1249,7 +1361,7 @@
 
   /* only decisions and knots dim the stage (DESIGN §5; EE-110, item 6: questions and thoughts never did, by the design) */
   var BLOCKING = { decision: 1, knot: 1 };
-  var CHAINED = { name: 1, pname: 1, seq: 1, 'final': 1, keepsake: 1 };
+  var CHAINED = { name: 1, seq: 1, 'final': 1, keepsake: 1 };
 
   /* While the run is in play the director says when a card may rise (s.dir.card); after the bar stops (the finale, the
    * Final Alignment, the ending, the keepsake) nothing else speaks, and the queue plays in order. */
@@ -1328,8 +1440,22 @@
     an.onfinish = function () { panel.style.willChange = ''; };
   }
 
+  /* (EE-124, Bob 2026-12-03) the strip is stuck when the column (on a phone, the page) has scrolled it to its top: only
+   * then it shows its hairline and feather (style.css #resources.stuck). On every scroll, and with the 250 ms sync. */
+  function syncStuck() {
+    var res = $('resources'), top = $('sideTop');
+    if (!res || !top) return;
+    var r = res.getBoundingClientRect(), stuck;
+    if (UI.wide) stuck = top.scrollTop > 0.5 && Math.abs(r.top - top.getBoundingClientRect().top) < 1;
+    else stuck = (window.scrollY || 0) > 0.5 && Math.abs(r.top) < 1;
+    stuck = stuck && r.height > 0;
+    if (res.classList.contains('stuck') !== stuck) res.classList.toggle('stuck', stuck);
+  }
+  UI.syncStuck = syncStuck;
+
   /* The buy moment (round 2; Bob): an amber sweep across the row, one mote from the row to the ring, the change lands on
-   * the picture, and under the ring "before → after" once. The reply is said in the voice slot (the director). */
+   * the picture, and the change shows where D.ui.changeAt says (EE-122: never under the ring; EE-124: the old #change
+   * there is gone from the page). The reply is said in the voice slot (the director). */
   /* The room's change, in small (EE-116): a curtain edge, the window with its fleck, the fleck turning rose, a cup with
    * steam. Ink strokes, the rose petal the only colour; shown on the bought row for a moment, then gone. */
   var ROOM_ECHO = {
@@ -1366,22 +1492,151 @@
     }
     /* (EE-116, Astra) on a phone the shop is under the stage: the bought row shows the same small change under the thumb */
     if (!UI.wide && rowRect && rowRect.width > 0 && ROOM_ECHO[id]) roomEcho(id, rowRect);      /* (a row in the shop; bought at the ring, the stage shows it) */
-    /* "before → after", once: what the act earns a second, or what a gold breath pays, whichever the purchase changed */
+    /* "before → after", once: what the act earns a second, or what a gold breath pays, or (EE-124) another counter's
+     * rate, whichever the purchase changed */
     if (!before) return;
-    var b, a, R = ST.ui.resources;
+    var b, a, R = ST.ui.resources, ck = null;
     function rate(n) { return '+' + E.rate(n) + '/s'; }
-    if (after.res === before.res && Math.abs(after.rate - before.rate) > 1e-9 && after.rate > 0) { b = rate(before.rate); a = rate(after.rate) + ' ' + R[after.res]; }
-    else if (Math.abs(after.breath - before.breath) > 1e-9) { b = '+' + E.rate(before.breath); a = '+' + E.rate(after.breath) + ' ' + R[after.res]; }
-    else if (Math.abs(after.energy - before.energy) > 1e-9) { b = rate(before.energy); a = rate(after.energy) + ' ' + R.energy; }
-    if (!b || b === a.split('\u00a0')[0]) return;          /* nothing that reads differently: say nothing */
-    var w = $('change');
-    w.textContent = ST.ui.change.replace('{before}', b).replace('{after}', a);
+    if (after.res === before.res && Math.abs(after.rate - before.rate) > 1e-9 && after.rate > 0) { b = rate(before.rate); a = rate(after.rate) + ' ' + R[after.res]; ck = { k: after.res, from: before.rate, to: after.rate, rate: true }; }
+    else if (Math.abs(after.breath - before.breath) > 1e-9) { b = '+' + E.rate(before.breath); a = '+' + E.rate(after.breath) + ' ' + R[after.res]; ck = { k: after.res, from: before.breath, to: after.breath, rate: false }; }
+    else if (Math.abs(after.energy - before.energy) > 1e-9) { b = rate(before.energy); a = rate(after.energy) + ' ' + R.energy; ck = { k: 'energy', from: before.energy, to: after.energy, rate: true }; }
+    /* (EE-124) a row of an earlier act (Listen, Threads in Act III): its own counter's rate */
+    else if (before.rates && after.rates) RES.some(function (k) {
+      var f = before.rates[k] || 0, t = after.rates[k] || 0;
+      if (!(Math.abs(t - f) > 1e-9 && t > 0 && UI.res && UI.res[k])) return false;
+      b = rate(f); a = rate(t) + ' ' + R[k]; ck = { k: k, from: f, to: t, rate: true };
+      return true;
+    });
+    if (!b || b === a.split(' ')[0]) return;          /* nothing that reads differently: say nothing */
+    var text = ST.ui.change.replace('{before}', b).replace('{after}', a), at = changeAt(), wait = UI.reduced ? 0 : 900;
+    UI.changeText = text;
+    UI.buyN = (UI.buyN || 0) + 1;
+    if (at === 'counter') {
+      /* (EE-124) a second purchase of the same number before its moment joins the first: one roll and one tag for the
+       * whole step, from what the counter showed before the first */
+      var key = ck.k + (ck.rate ? ':rate' : ':breath'), P = UI.chgPend || (UI.chgPend = {}), p = P[key], o = UI.res && UI.res[ck.k];
+      if (p) { clearTimeout(p.t); ck.from = p.from; ck.ids = p.ids.concat(UI.buyN); }
+      else ck.ids = [UI.buyN];
+      ck.d = ck.to - ck.from;
+      /* (EE-124) a rate that rises from nothing rolls in with the flash and no tag: "+1/s +1/s" tells the player nothing */
+      ck.tag = Math.abs(ck.from) > 1e-9;
+      /* (EE-122) the counter holds the number it showed until the moment, then rolls to the new one */
+      if (ck.rate && o) o.roll = { from: p && o.roll ? o.roll.from : (o.rv || 0), t0: now() + wait, ms: UI.reduced ? 0 : 600 };
+      UI.chgLast = { n: UI.buyN, id: id, key: key, from: ck.from, to: ck.to, tag: ck.tag };
+      P[key] = { from: ck.from, ids: ck.ids, t: setTimeout(function () { delete P[key]; G.V('pulse', 'buy'); changeCounter(ck); }, wait) };
+      return;
+    }
     clearTimeout(UI.changeT);
-    UI.changeT = setTimeout(function () { w.classList.remove('show'); void w.offsetWidth; w.classList.add('show'); G.V('pulse', 'buy'); }, UI.reduced ? 0 : 900);
+    UI.changeT = setTimeout(function () {
+      G.V('pulse', 'buy');
+      if (at === 'above') changeAbove(text);
+      else changeRow(id, text, r);
+    }, UI.reduced ? 0 : 900);
   };
+  /* (EE-122) Where a purchase's change shows (D.ui.changeAt; the layout lab's 2a, 2b, 2c, measured clear of the voice
+   * line in every state at every size). Under the ring, where it was until 2026-12-02, it fell on the voice slot's line
+   * (Bulut: "on the same place where we have the text in layout 2, there is a text that says … +2 insight/sec"). */
+  function changeAt() { var v = D.ui && D.ui.changeAt; return v === 'above' || v === 'row' ? v : 'counter'; }
+  UI.changeAt = changeAt;
+  /* counter (2b): the rate beside the count rolls to its new value (syncResources) with a gold flash, and a small "+N/s"
+   * beside it for 2 s: the step the purchase made, the same number the change line reads (Acts III–IV: the real gain a
+   * second, Hum's breath included, EE-121). What a gold breath pays shows as "+N" (no "/s"), the count's own rate unmoved. */
+  function changeCounter(ck) {
+    var o = UI.res && UI.res[ck.k];
+    if (!o || !o.row.isConnected) return;
+    if (ck.rate) { o.rate.classList.remove('flash'); void o.rate.offsetWidth; o.rate.classList.add('flash'); }
+    clearTimeout(o.flashT);
+    o.flashT = setTimeout(function () { o.rate.classList.remove('flash'); }, 2000);
+    /* (EE-124) from nothing: the flash alone (no tag) */
+    if (!ck.tag) { UI.changeShown = { at: now(), where: 'counter', el: o.rate, tag: false, ids: ck.ids }; return; }
+    var tag = o.tag || (o.tag = h('span', 'r-tag', null, { 'aria-hidden': 'true' }));
+    tag.setAttribute('data-buys', ck.ids.join(' '));      /* (the purchases this tag reads; tools/eyepass counts them) */
+    tag.textContent = (ck.d >= 0 ? '+' : '−') + E.rate(Math.abs(ck.d)) + (ck.rate ? '/s' : '');
+    if (tag.parentNode !== o.rate.parentNode) o.rate.parentNode.insertBefore(tag, o.rate.nextSibling);
+    /* (EE-122, round 2: the column never moves) beside the rate when it fits on the rate's line (measured with the rate's
+     * new number); otherwise just above the rate, out of the flow (a phone in Act IV: "+381 million/s") */
+    tag.classList.remove('show', 'over'); tag.style.left = tag.style.top = '';
+    var held = o.rate.textContent;
+    if (ck.rate && ck.to > 0) o.rate.textContent = '+' + E.rate(ck.to) + '/s';
+    tag.classList.remove('backed');
+    if (!UI.wide) {
+      /* (EE-124, Bob 2026-12-03) a phone: the tag never takes room (position: absolute, style.css). It floats just above
+       * the right end of its rate (measured with the rate's new number); where that would cross a word of the row above
+       * (Act IV, a second row's tag under "+11.3 million/s"), above the rate's left end, or just right of it if that fits
+       * in the strip; failing those, above the right end on a small backing of the strip's own colour */
+      tag.classList.add('over');
+      var tw = tag.offsetWidth, th = tag.offsetHeight, rl = o.rate.offsetLeft, rw = rl + o.rate.offsetWidth, rt = o.rate.offsetTop;
+      var host = o.rate.parentNode, hb = host.getBoundingClientRect(), maxL = $('resources').getBoundingClientRect().right - 4 - hb.left;
+      var words = [], rg = document.createRange();
+      [].forEach.call($('resources').querySelectorAll('.r-name, .num, .r-rate, .r-plus'), function (w) {
+        if (!w.textContent.trim()) return;
+        rg.selectNodeContents(w); var b = rg.getBoundingClientRect();
+        if (b.width > 0) words.push({ x0: b.left - hb.left, y0: b.top - hb.top, x1: b.right - hb.left, y1: b.bottom - hb.top });
+      });
+      var clear = function (x, y) { return x >= 0 && x + tw <= maxL && !words.some(function (w) { return x < w.x1 + 2 && x + tw > w.x0 - 2 && y < w.y1 && y + th > w.y0; }); };
+      var at = [[Math.min(rw - tw, maxL - tw), rt - th - 1], [rl, rt - th - 1], [rw + 6, rt + (o.rate.offsetHeight - th) / 2]].filter(function (c) { return clear(c[0], c[1]); })[0];
+      if (!at) { at = [Math.max(0, Math.min(rw - tw, maxL - tw)), rt - th - 1]; tag.classList.add('backed'); }
+      tag.style.left = Math.round(at[0]) + 'px'; tag.style.top = Math.round(at[1]) + 'px';
+    } else if (tag.offsetTop > o.rate.offsetTop + o.rate.offsetHeight / 2) {      /* (on a line below the rate's: it wrapped) */
+      tag.classList.add('over');
+      var left = Math.max(0, Math.min(o.rate.offsetLeft, o.rate.parentNode.clientWidth - tag.offsetWidth));
+      tag.style.left = left + 'px'; tag.style.top = (o.rate.offsetTop - tag.offsetHeight - 1) + 'px';
+    }
+    o.rate.textContent = held;
+    void tag.offsetWidth; tag.classList.add('show');
+    clearTimeout(o.tagT);
+    /* (Bob, 2026-12-02) it fades over its last 0.5 s: gone at 2 s */
+    o.tagT = setTimeout(function () { tag.classList.remove('show'); }, 1500);
+    UI.changeShown = { at: now(), where: 'counter', el: tag, tag: true, ids: ck.ids };
+  }
+  /* above (2a): the line just above the ring's outer rings (1.5 × its radius: Hum's band, Act IV's dotted band), centred
+   * on the ring, with the game's own 2.6 s fade; a line that does not fit (a long Act IV number on a phone, or no room
+   * under the act's title) is made smaller first, then kept inside the stage */
+  function changeAbove(text) {
+    var st = $('stage'), el = $('changeUp') || st.appendChild(h('div', null, null, { id: 'changeUp', 'aria-hidden': 'true' }));
+    var box = ringBox(), at = $('actTitle'), W = st.clientWidth, zone = 1.5 * box.r;
+    var minTop = Math.max(at.offsetTop + Math.max(at.offsetHeight, 14) + 4, 0), sizes = ['', '0.8rem', '0.72rem', '0.64rem'], i = 0;
+    el.className = ''; el.textContent = text; el.style.fontSize = '';
+    function fits() { return el.offsetWidth <= W - 16 && box.y - zone - 6 - el.offsetHeight >= minTop; }
+    while (!fits() && i < sizes.length - 1) { i += 1; el.style.fontSize = sizes[i]; }
+    var w = el.offsetWidth, x = Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, box.x));
+    el.style.left = Math.round(x) + 'px';
+    el.style.top = Math.round(Math.max(minTop, box.y - zone - 6 - el.offsetHeight)) + 'px';
+    void el.offsetWidth; el.className = 'show';
+    UI.changeShown = { at: now(), where: 'stage', el: el };
+  }
+  /* row (2c): over the bought row's own line for 2 s, where the player clicked. A one-off row leaves the column once
+   * bought: the line stays where it was clicked. A card bought at the ring has no row: the column's line of things
+   * bought (or its first panel). */
+  function changeRow(id, text, clicked) {
+    var side = $('side').getBoundingClientRect(), anchorEl = null, anchor = clicked && clicked.width > 0 ? clicked : null;
+    var row = $('panels').querySelector('.item[data-id="' + id + '"]');
+    if (!row && (!anchor || anchor.left < side.left - 1 || anchor.right > side.right + 1 || anchor.top < side.top - 1 || anchor.bottom > side.bottom + 1)) {
+      anchorEl = [].filter.call($('panels').querySelectorAll('.owned'), function (o) { return o.offsetParent; })[0] || $('panels').firstElementChild;
+      anchor = anchorEl ? anchorEl.getBoundingClientRect() : null;
+    }
+    if (!row && !anchor) return;
+    var el = $('changeRow') || document.body.appendChild(h('div', null, null, { id: 'changeRow', 'aria-hidden': 'true' }));
+    el.textContent = text;
+    var t0 = now();
+    cancelAnimationFrame(UI.changeRaf);
+    (function follow() {
+      /* over the row's own line (its effect line), in the column's colours, following the row if the column moves */
+      var rr = $('panels').querySelector('.item[data-id="' + id + '"]'), fx = rr && rr.querySelector('.i-fx');
+      if (!rr && anchorEl) anchor = anchorEl.getBoundingClientRect();
+      var bx = rr ? (fx || rr).getBoundingClientRect() : { left: anchor.left, top: anchor.top + Math.max(0, anchor.height - 24) / 2, width: anchor.width, height: Math.min(24, anchor.height) };
+      el.style.left = Math.round(bx.left) + 'px'; el.style.top = Math.round(bx.top) + 'px';
+      el.style.width = Math.round(Math.max(bx.width, 120)) + 'px'; el.style.minHeight = Math.round(bx.height) + 'px';
+      if (now() - t0 < 2100) UI.changeRaf = requestAnimationFrame(follow);
+    })();
+    void el.offsetWidth; el.className = 'show';
+    clearTimeout(UI.changeRowT);
+    UI.changeRowT = setTimeout(function () { el.className = ''; }, 2000);
+    UI.changeShown = { at: now(), where: 'row', el: el };
+  }
 
   function showResult(c, lines, auto) {
-    c.mode = 'result';
+    c.mode = 'result'; c.shown = Date.now();
     clearTimeout(c.timer);
     var el = c.el;
     var keep = el.querySelector('.label'), title = el.querySelector('h3');
@@ -1401,6 +1656,17 @@
         el.appendChild(h('div', 'actions', [h('span', 'gap'), b]));
         if (el.contains(document.activeElement) || document.activeElement === document.body) b.focus({ preventScroll: true });
         c.auto = setTimeout(function () { if (UI.card === c) closeCard(); }, 25000);
+        /* (EE-118) Acts III–IV: an answered card's result holds the stage only until a world line is due (`dir.worldMax`
+         * s since the last) and the result has had its reading time (`dir.read`, from when it began to appear, and 1.5 s
+         * once it is all there); then it goes, as Continue would, and the world line comes (the verifier's full run: a
+         * knot's result held a world line off to 33.4 s) */
+        var rlen = lines.join(' ').length, doneAt = Date.now();     /* (c.shown: when the result began to appear; it is typed out) */
+        c.cap = setInterval(function () {
+          if (UI.card !== c || c.mode !== 'result') { clearInterval(c.cap); return; }
+          var s2 = S(), d2 = s2.dir;
+          if (s2.act >= 3 && s2.phase === 'play' && !s2.sit && d2 && s2.t - (d2.lastWorld || 0) >= D.dir.worldMax &&
+              Date.now() - c.shown >= EE.dir.read(rlen) * 1000 / G.pace() && Date.now() - doneAt >= 1500 / G.pace()) { clearInterval(c.cap); closeCard(); }
+        }, 250);
       }
     }
     function next() {
@@ -1456,7 +1722,7 @@
 
     if (k === 'person') {
       /* The who (EE-116, Bulut 2026-11-26): four chips and nothing else, a tap. Their name is Hum's to ask later
-       * (k === 'pname'), right after the player names Hum. */
+       * (k === 'pname'), after the handover (EE-118). */
       def = ST.person;
       label(def.title);
       body(def.text);
@@ -1466,10 +1732,11 @@
       });
       el.appendChild(po);
     } else if (k === 'pname') {
-      /* Hum asks for a name back (EE-116): a box with "That's the name", and "Keep it to myself" the same size */
+      /* Hum asks for a name back (EE-116): a box with "That's the name", and "Keep it to myself" the same size. The line
+       * says who, by the option picked (EE-118) */
       def = ST.person;
       label(T(ST.ui.card.question));
-      body(def.nameAsk);
+      body(def.nameAsk[s.person && s.person.id] || def.nameAsk.friend);
       var pin = input(def.namePlaceholder, 40);
       el.appendChild(pin);
       var pa = h('div', 'actions');
@@ -1665,13 +1932,39 @@
     /* A card never covers the ring (round 2, Muse's ruling): wider than the phone layout, when a card does not fit
      * under the ring and its words, the ring scales to 70% and moves up while the card is open (Bob's phone rule). */
     if (!UI.wide) return;
-    var box = ringBox(), H = box.h, top = H - 58 - el.offsetHeight;
+    var was = UI.refitting; UI.refitting = true;        /* (EE-122) placing it: ringBox() does not re-place it meanwhile */
+    var box; try { box = ringBox(); } finally { UI.refitting = was; }
+    /* (EE-122, Muse's round 2: text never on text) the card rises from above the legend it would cross and above a world
+     * line that is up, so the world line stays readable beside an offer */
+    var foot = cardFoot();
+    UI.cardFootAt = foot;
+    $('stage').style.setProperty('--card-foot', foot + 'px');
+    var H = box.h, top = H - foot - el.offsetHeight;
     if (top >= box.labelBottom + 12) return;
-    var r2 = box.r / Math.max(0.01, UI.liftK || 1) * 0.7;
-    var y = Math.max(r2 + 56, top - 12 - (r2 * 1.12 + 76));
+    /* (EE-122) the ring at rest (a card re-placed while the ring is lifted, when a line rises under it, measures from the
+     * ring's own size, not the lifted one); the lifted ring's words and the voice slot's line both sit above the card */
+    var r2 = (UI.liftK ? Math.max(44, 0.13 * Math.min(box.w, box.h)) : box.r) * 0.7;
+    var y = Math.max(r2 + 56, top - 12 - (box.extra || 0) - (r2 * 1.12 + 76));
     liftTo(1, y);
   }
   UI.placeCard = placeCard;
+  /* (EE-122) how far above the stage's foot a card's foot sits (wide): 58 px, or clear of the legend ("1 dot = …",
+   * bottom left) when the card's column would cross it, and of a world line (the caption) that is up */
+  function cardFoot() {
+    var st = $('stage'), sr = st.getBoundingClientRect(), W = sr.width, cw = Math.min(580, W - 40), x0 = (W - cw) / 2, foot = 58;
+    var lg = $('legend');
+    if (lg && lg.textContent.trim() && +getComputedStyle(lg).opacity > 0.05) {
+      var lr = lg.getBoundingClientRect();
+      if (lr.width > 0 && lr.right - sr.left > x0 && lr.left - sr.left < x0 + cw) foot = Math.max(foot, Math.ceil(sr.bottom - lr.top + 8));
+    }
+    var cap = $('caption');
+    if (cap.classList.contains('on') && cap.firstChild) {
+      var rg = document.createRange(); rg.selectNodeContents(cap.firstChild);
+      var cr = rg.getBoundingClientRect();
+      if (cr.height > 0) foot = Math.max(foot, Math.ceil(sr.bottom - cr.top + 10));
+    }
+    return foot;
+  }
   function liftTo(k, y) {
     if (!k && !UI.liftK) return;
     UI.liftK = k ? 1 : 0;

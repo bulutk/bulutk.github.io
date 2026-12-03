@@ -26,6 +26,10 @@
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --hdr: 44px;
+  /* (EE-122) the voice line's scrim and its feather: transparent to full over 24 px at each edge */
+  --scrim: rgba(11, 13, 18, 0.84);
+  --feather-x: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+  --feather-y: linear-gradient(to bottom, transparent, #000 24px, #000 calc(100% - 24px), transparent);
 }
 
 * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: rgba(233, 228, 216, 0.16) transparent; }
@@ -83,9 +87,12 @@ button:disabled { cursor: default; }
 #verb { font-size: 1.05rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--ink-dim); padding-left: 0.3em; transition: color 0.3s; }
 #stage.inwin #verb { color: var(--press); }
 /* (EE-110, item 9) in Acts III–IV, where the press label sits on bright dots, a soft dark backing (static: no motion) */
-/* (EE-110, Muse) the change under the ring ("+58 million/s → +290 million/s") gets the same soft backing over the threads */
-#app.act-3 #change, #app.act-4 #change { width: fit-content; margin-left: auto; margin-right: auto; background: rgba(8, 9, 13, 0.5); border-radius: 12px; padding: 0 10px; box-shadow: 0 0 12px 6px rgba(8, 9, 13, 0.45); }
-#app.act-3 #verb, #app.act-4 #verb { width: fit-content; margin-left: auto; margin-right: auto; background: rgba(8, 9, 13, 0.5); border-radius: 14px; padding-top: 1px; padding-bottom: 1px; padding-right: 12px; padding-left: calc(12px + 0.3em); box-shadow: 0 0 14px 8px rgba(8, 9, 13, 0.5); }
+#app.act-3 #verb, #app.act-4 #verb { position: relative; z-index: 0; width: fit-content; min-width: 140px; box-sizing: border-box; margin-left: auto; margin-right: auto; padding-top: 1px; padding-bottom: 1px; padding-right: 12px; padding-left: calc(12px + 0.3em); }
+/* (EE-122, Bob 2026-12-02) the same feathered scrim as the voice line's, not a hard pill: one soft pool under the ring,
+ * the word and the pips under it together (the picture is clipped out under the pips, EE-110: the pool hides that edge);
+ * at least as wide as the pips' row, for a short word */
+#app.act-3 #verb::before, #app.act-4 #verb::before { content: ''; position: absolute; inset: -20px -12px -44px; z-index: -1; pointer-events: none; background: var(--scrim); -webkit-mask-image: var(--feather-x), var(--feather-y); mask-image: var(--feather-x), var(--feather-y); -webkit-mask-composite: source-in; mask-composite: intersect; }
+#app.act-3 #pips, #app.act-4 #pips { position: relative; z-index: 1; }     /* (EE-122) above the ring word's pool */
 #pips { margin-top: 9px; display: flex; gap: 6px; justify-content: center; }
 #pips i { width: 5px; height: 5px; border-radius: 50%; border: 1px solid rgba(242, 184, 102, 0.5); transition: background 0.3s, box-shadow 0.3s; }
 #pips i.on { background: var(--amber); box-shadow: 0 0 6px rgba(242, 184, 102, 0.7); }
@@ -120,19 +127,27 @@ button:disabled { cursor: default; }
 .float.miss.go { animation: floatMiss 0.8s ease-out both; }
 .float.byhum { font-size: 0.95rem; color: rgba(99, 211, 198, 0.55); }
 .float.byhum.go { animation: floatMiss 1.1s ease-out both; }
+.float.byhum.c-followers, .float.byhum.c-energy { font-size: 1.1rem; color: rgba(99, 211, 198, 0.9); }   /* EE-121: Acts III–IV, Hum's breath is most of the gain: its "+N" is read, not glimpsed */
 .float.gift { font-style: italic; color: var(--warm); font-size: 1.15rem; }
+/* (EE-124, Bob 2026-12-03) Act IV: a dark glow of about 6 px behind a number at the ring, so its rim and ticks never cross it */
+#app.act-4 .float { padding: 8px 16px; background: radial-gradient(closest-side, rgba(8, 9, 13, 0.88) 70%, rgba(8, 9, 13, 0) 100%); text-shadow: 0 0 3px rgba(8, 9, 13, 0.95), 0 0 6px rgba(8, 9, 13, 0.9); }
 @keyframes floatGold { 0% { opacity: 0; transform: translate(-50%, -50%); } 18% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, calc(-50% - 24px)); } }
 @keyframes floatMiss { 0% { opacity: 0; transform: translate(-50%, -50%); } 20% { opacity: 0.85; } 100% { opacity: 0; transform: translate(-50%, calc(-50% - 12px)); } }
 @keyframes floatUp { 0% { opacity: 0; transform: translate(-50%, -30%) scale(0.85); } 14% { opacity: 1; transform: translate(-50%, -80%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -330%) scale(1); } }
 
-/* The voice slot (round 2, DESIGN §5; Bob's art review): one line at a time, its foot 32 px above the ring (ui.js sets
-   bottom and max-height from the ring), on a dark plate with no backdrop filter. A line into an empty slot rises 14 px
+/* The voice slot (round 2, DESIGN §5; Bob's art review): one line at a time, its top just under the ring's words and pips
+   (EE-122, layout 2; ui.js ringBox sets it from the ring; until 2026-12-02 its foot was 32 px above the ring), on a dark plate with no backdrop filter. A line into an empty slot rises 14 px
    and fades in (600 ms, after the ring's ripple); a replacing line cross-fades (300 ms). Dimmed: text 40%, plate 0.34.
    While a card owns the stage, the dimmed line is gone. */
 #voice { position: absolute; z-index: 12; left: 0; right: 0; pointer-events: none; overflow: visible; }
-#voice .plate { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(520px, 84%); padding: 10px 18px; border-radius: 3px; background: rgba(11, 13, 18, 0.84); text-align: center; transition: background-color 0.9s ease, opacity 0.3s ease; }
+#voice .plate { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: min(580px, calc(100% - 40px)); padding: 10px 18px; text-align: center; transition: opacity 0.3s ease; }
+/* (EE-122, Bob 2026-12-02: "the hard box reads as a UI tooltip") a feathered scrim, not a box: the plate's dark, its edges
+ * fading over 24 px about the plate's edge (half dark at the edge, full dark 12 px inside, where the words start), the
+ * same width as a card (min(580px, 100% − 40px)); the picture's own paint-out under it is feathered the same way
+ * (visual.js backing). A mask, not a blur: nothing is redrawn per frame. */
+#voice .plate::after { content: ''; position: absolute; inset: -12px; z-index: -1; pointer-events: none; background: var(--scrim); transition: background-color 0.9s ease; -webkit-mask-image: var(--feather-x), var(--feather-y); mask-image: var(--feather-x), var(--feather-y); -webkit-mask-composite: source-in; mask-composite: intersect; }
 #voice .plate.hum::before { content: ''; position: absolute; top: 0; left: 50%; width: 28px; height: 1px; margin-left: -14px; background: var(--teal); }
-#voice .v-text { margin: 0; font-size: 1.2rem; line-height: 1.45; color: rgba(233, 228, 216, 0.94); transition: opacity 0.9s ease; overflow-wrap: anywhere; }
+#voice .v-text { text-wrap: balance; margin: 0; font-size: 1.2rem; line-height: 1.45; color: rgba(233, 228, 216, 0.94); transition: opacity 0.9s ease; overflow-wrap: anywhere; }
 #voice .plate.hum .v-text { font-family: var(--mono); font-size: 1.05rem; color: var(--teal); }
 #voice .plate.tracker .v-text { font-family: var(--mono); font-size: 15px; color: var(--tracker); }
 #voice .v-text b { font-weight: 600; color: var(--ink); }
@@ -143,7 +158,7 @@ button:disabled { cursor: default; }
 /* a Ledger line being sat through: it fades one step with each gold breath (opacity set inline) */
 #voice .plate.sitline { transition: opacity 0.9s ease; }
 /* EE-108: a dimmed line at 55% on a plate at 0.6, above everything the picture draws (orbs included) */
-#voice.dim .plate { background: rgba(11, 13, 18, 0.6); }
+#voice.dim .plate::after { background: rgba(11, 13, 18, 0.6); }
 #voice.dim .v-text { opacity: 0.55; }
 #voice.out .plate { opacity: 0; transition: opacity 0.6s ease; }
 #voice { transition: opacity 0.5s ease; }
@@ -242,8 +257,9 @@ button:disabled { cursor: default; }
 #reader p { margin: 0 0 12px; font-size: 1.2rem; line-height: 1.5; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.95), 0 0 4px rgba(0, 0, 0, 0.8); animation: lineIn 1.1s ease both; transition: opacity 1.7s ease, color 0.15s linear; }
 #reader p.old { opacity: 0.38; }
 /* a sequence in play (EE-108): in the voice slot, one line at a time, in the voice slot's type and plate (three ids: over the short-window and phone rules for the reader below) */
-#app #stage #reader.slot { top: var(--voice-foot, 30%); bottom: auto; transform: translate(-50%, -100%); width: min(520px, 84%); min-height: 0; max-height: none; padding: 10px 18px; border-radius: 3px; background: rgba(11, 13, 18, 0.84); justify-content: center; z-index: 12; }
-#app #stage #reader.slot p { margin: 0; font-size: 1.2rem; line-height: 1.45; text-shadow: none; animation: plateIn 0.3s ease both; color: rgba(233, 228, 216, 0.94); }
+#app #stage #reader.slot { top: var(--voice-top, 60%); bottom: auto; transform: translate(-50%, 0); width: min(580px, calc(100% - 40px)); min-height: 0; max-height: none; padding: 10px 18px; overflow: visible; background: none; justify-content: center; z-index: 12; }
+#app #stage #reader.slot::after { content: ''; position: absolute; inset: -12px; z-index: -1; pointer-events: none; background: var(--scrim); -webkit-mask-image: var(--feather-x), var(--feather-y); mask-image: var(--feather-x), var(--feather-y); -webkit-mask-composite: source-in; mask-composite: intersect; }
+#app #stage #reader.slot p { text-wrap: balance; margin: 0; font-size: 1.2rem; line-height: 1.45; text-shadow: none; animation: plateIn 0.3s ease both; color: rgba(233, 228, 216, 0.94); }
 #app #stage #reader.slot p.hum { font-family: var(--mono); font-size: 1.05rem; color: var(--teal); }
 #app #stage #reader.slot p.stamp { font-size: 0.9rem; color: var(--thread); }
 #stage.reading #voice { opacity: 0; transition: none; }     /* at once: the sequence takes the slot's place */
@@ -270,11 +286,25 @@ button:disabled { cursor: default; }
 
 /* ───────────── the side: resources ───────────── */
 #resources { display: grid; grid-template-columns: auto 1fr; column-gap: 18px; row-gap: 2px; align-items: baseline; padding-bottom: 6px; }
+/* (EE-124) the strip stays at the column's top while the column scrolls, so a purchase lower down still shows its change
+ * at the counter. Its own background (out to the column's edges) and 8 px under its last row; a row scrolled into view
+ * stops below it and its feather (scroll-padding-top, the strip measured in ui.js as --res-h).
+ * (Bob 2026-12-03) While it is stuck (ui.js: .stuck) it has a real edge: a 1 px hairline in the section-rule colour, and
+ * under it a 24 px feather (a gradient, at least one text line) so a passing line fades out whole, never sliced */
+#resources { position: sticky; top: 0; z-index: 3; background: var(--night); margin: 0 -12px 0 -10px; padding: 0 12px 8px 10px; }
+#resources::before, #resources::after { content: ''; position: absolute; left: 0; right: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s ease; }
+#resources::before { bottom: 0; height: 1px; background: var(--rule); z-index: 1; }
+#resources::after { top: 100%; height: 24px; background: linear-gradient(to bottom, var(--night) 0%, rgba(11, 13, 18, 0.85) 30%, rgba(11, 13, 18, 0) 100%); }
+#resources.stuck::before, #resources.stuck::after { opacity: 1; }
+#sideTop { scroll-padding-top: calc(var(--res-h, 0px) + 28px); }
 .res { display: contents; }
 .res .r-name { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-faint); animation: rise 1.6s ease both; }
 .res .r-val { font-size: 1.22rem; color: var(--ink-dim); font-variant-numeric: tabular-nums lining-nums; animation: rise 1.6s ease both; min-width: 0; }
 .res .r-val .num { white-space: nowrap; margin-right: 10px; }
 .res .r-rate { font-size: 0.82rem; color: var(--ink-faint); margin-right: 10px; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; display: inline-block; }
+.res .r-plus { font-size: 0.95rem; font-style: italic; color: var(--warm); white-space: nowrap; display: inline-block; opacity: 0; font-variant-numeric: tabular-nums lining-nums; }   /* EE-121: the stillness bonus, at its count */
+.res .r-plus.go { animation: countPlus 2.6s ease-out both; }
+@keyframes countPlus { 0% { opacity: 0; transform: translateY(4px); } 12% { opacity: 1; transform: translateY(0); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
 .res .r-note { font-size: 0.8rem; font-style: italic; color: var(--thread); white-space: normal; }
 .res.cur .r-val { font-size: 1.9rem; color: var(--ink); line-height: 1.25; }
 .res.cur .r-name { color: var(--ink-dim); }
@@ -333,9 +363,23 @@ button:disabled { cursor: default; }
 .sweep.go { animation: sweep 0.75s ease-out both; }
 @keyframes sweep { 0% { transform: scaleX(0); opacity: 1; } 47% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
 .mote.buy { background: radial-gradient(circle, rgba(255, 236, 200, 0.95) 0%, rgba(201, 138, 46, 0.75) 35%, rgba(201, 138, 46, 0) 70%); }
-#change { height: 1.3em; margin-top: 2px; font-size: 0.92rem; color: var(--ink); font-variant-numeric: tabular-nums lining-nums; opacity: 0; white-space: nowrap; }
-#change.show { animation: change 2.6s ease both; }
-@keyframes change { 0% { opacity: 0; transform: translateY(4px); } 15% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
+#cards { bottom: var(--card-foot, 58px); }     /* (EE-122) ui.js cardFoot: clear of the legend and a world line (phone: under the ring, below) */
+/* (EE-122) where a purchase's change shows now (D.ui.changeAt; nothing under the ring: the voice slot is there; EE-124:
+ * the old #change is gone from the page). counter: the rate beside the count flashes gold as it rolls, and a small "+N/s" sits beside it for 2 s */
+.res .r-rate.flash { animation: rateFlash 1.4s ease both; }
+@keyframes rateFlash { 0% { color: var(--ink-faint); } 18% { color: var(--amber); text-shadow: 0 0 8px rgba(242, 184, 102, 0.6); } 100% { color: var(--ink-faint); } }
+.res .r-tag { display: inline-block; margin: 0 10px 0 -4px; font-size: 0.656rem; color: var(--amber); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; opacity: 0; transform: translateY(3px); transition: opacity 0.5s ease, transform 0.25s ease;     /* fading out over its last 0.5 s */ }
+.res .r-tag.show { opacity: 1; transform: none; transition: opacity 0.25s ease, transform 0.25s ease; }
+.res .r-val { position: relative; }
+.res .r-tag.over { position: absolute; margin: 0; }     /* (round 2) when it would wrap: just above the rate, the column unmoved */
+/* above: one short line just above the ring's outer rings, the game's own fade (keyframes of its own: the centring) */
+#changeUp { position: absolute; z-index: 12; transform: translateX(-50%); white-space: nowrap; pointer-events: none; font-size: 0.92rem; line-height: 1.3; color: var(--ink); font-variant-numeric: tabular-nums lining-nums; opacity: 0; background: rgba(8, 9, 13, 0.55); border-radius: 12px; padding: 0 10px; box-shadow: 0 0 12px 6px rgba(8, 9, 13, 0.45); }
+#changeUp.show { animation: changeUp 2.6s ease both; }
+@keyframes changeUp { 0% { opacity: 0; transform: translate(-50%, 4px); } 15% { opacity: 1; transform: translate(-50%, 0); } 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 0); } }
+/* row: over the bought row's own line for 2 s, in the column's colours */
+#changeRow { position: fixed; z-index: 40; pointer-events: none; font-size: 0.95rem; line-height: 1.38; color: var(--gold); font-variant-numeric: tabular-nums lining-nums; background: var(--night); opacity: 0; transition: opacity 0.25s ease; }
+#changeRow.show { opacity: 1; }
+@media (max-width: 899px) { #changeRow { font-size: 16px; } }
 /* (EE-116) the room's change, in small, on the bought row (phone): ink strokes; the fleck dark, its other side rose */
 .roomEcho { position: fixed; z-index: 71; pointer-events: none; width: 38px; height: 38px; padding: 4px; box-sizing: border-box; border-radius: 4px; background: #0b0d12; box-shadow: 0 0 0 1px rgba(233, 228, 216, 0.12); opacity: 0; transition: opacity 0.5s ease; }
 .roomEcho.show { opacity: 1; }
@@ -669,6 +713,33 @@ button:disabled { cursor: default; }
   #cv, #dim, #fallback { bottom: auto; height: var(--stage-h); }
   #side { border-left: 0; padding: 14px 18px 40px; display: block; }
   #sideTop { max-height: none; overflow: visible; padding: 0; margin: 0; }
+  /* (EE-124) on a phone the page scrolls: the strip stays at the top of the screen over the column (full width) */
+  #resources { margin: 0 -18px; padding: 8px 18px 8px; }
+  html { scroll-padding-top: calc(var(--res-h, 0px) + 28px); }
+  /* (EE-124, Bob 2026-12-03) the tag never takes room on a phone: it floats just above the right end of its rate (ui.js),
+   * so a purchase never changes the strip's height */
+  .res .r-tag { position: absolute; margin: 0; }
+  /* (Bob 2026-12-03, ship check) a knockout halo in the panel's colour: it reads as a receipt laid on top, never tangled
+   * with a word near it. (Not lower: any drop puts its box on its own rate's in the measured layout check, tools/layout.js,
+   * while the placement in ui.js already keeps it off the row above: 5 px of clear ink or more, tools/buycheck.js tags) */
+  .res .r-tag.over { text-shadow: 0 0 3px var(--night), 0 0 3px var(--night), 0 0 6px var(--night); }
+  /* the stuck strip's hairline ends where the column's own rules do */
+  #resources::before { left: 18px; right: 18px; }
+  .res .r-tag.backed { background: var(--night); padding: 0 3px; margin-left: -3px; border-radius: 2px; z-index: 1; }     /* (no clear place: a chip over the row above, for its 2 s) */
+  .res .r-plus { position: absolute; right: 0; top: 0; }      /* (the stillness bonus's "+N" takes no room either) */
+  /* a count and its rate stay on one line, so the strip's height never follows the count's words ("8.06 billion" wrapped
+   * the rate in WebKit, "8.1 billion" did not) */
+  .res .r-val { white-space: nowrap; }
+  .res .r-val .num { margin-right: 8px; }
+  .res .r-rate { margin-right: 0; }
+  /* Act IV: four counts in at most ~120 px of 844. Energy keeps its size; People, Insight and Clarity one size smaller,
+   * the rows about 20% closer */
+  #app.act-4 #resources { padding-top: 4px; row-gap: 0; }
+  #app.act-4 .res:not(.k-energy) .r-val { font-size: 1.05rem; line-height: 1.35; }
+  #app.act-4 .res:not(.k-energy) .r-name { line-height: 1.35; }
+  /* a row whose cost has two parts (people · energy) gives its title the full width: the cost goes under it */
+  .item.two-cost { grid-template-columns: 1fr; }
+  .item.two-cost .i-cost { text-align: left; }
   #finalPanel { overflow: visible; }
   #journal { min-height: 0; }
   #jList { overflow: visible; -webkit-mask-image: none; mask-image: none; }
@@ -691,9 +762,14 @@ button:disabled { cursor: default; }
   #app.ph-ending #reader p, #app.ph-finale #reader p { font-size: 1.1rem; }
   /* placed on the picture, not on the stage: they stay put when a card's bay opens under it */
   #legend { left: 14px; bottom: auto; top: calc(var(--stage-h) - 60px); }
-  #voice .plate { width: min(520px, calc(100% - 32px)); }
+  #voice .plate { width: calc(100% - 24px); }
   #voice .v-text { font-size: 17px; }
   #voice .plate.hum .v-text { font-size: 15px; }
+  /* (EE-118) a sequence read in the voice slot matches the voice plate on a phone: its width and type (at 375 × 560 a long
+   * German or Turkish line ran to four rows and rose 12 px above the stage) */
+  #app #stage #reader.slot { width: calc(100% - 24px); padding: 8px 16px; }
+  #app #stage #reader.slot p { font-size: 17px; line-height: 1.35; }
+  #app #stage #reader.slot p.hum { font-size: 15px; }
   #caption { bottom: calc(var(--bay, 0px) + 72px); width: calc(100% - 36px); }     /* its foot clear of the legend */
   #caption p { font-size: 15px; }
   .bead-list { columns: 1; }

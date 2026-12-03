@@ -113,7 +113,7 @@
           if (e.what === 'ambient') G.A('setAmbient', true);
           break;
         case 'lit': G.V('pulse', 'lit', { who: e.who }); G.A('play', 'join'); break;
-        case 'float': UI.float(e.res, e.amt); break;
+        case 'float': if (e.at === 'count') UI.countFloat(e.res, e.amt); else UI.float(e.res, e.amt); break;
         case 'orb': UI.spawnOrb(false); break;
         case 'lotus': UI.spawnOrb(true); break;
         case 'swell': G.A('swell'); break;
@@ -472,7 +472,7 @@
       if (s.act >= 2 && s.clicks > 0 && G.speed > 0 && !document.hidden && G.humCyc !== cyc && (G.bt % P) > E.inhale(s) + E.window(s) + 0.1) {
         G.humCyc = cyc;
         var hp = E.cycleEnd(s, cyc, out);
-        if (hp) { G.V('pulse', 'hum'); G.A('hum', 0.6, false); UI.pressFx(hp, true); }
+        if (hp) { G.V('pulse', 'hum'); G.A('hum', 0.6, false); UI.pressFx(hp, true); if (UI.rateTick) UI.rateTick(); }
       }
       acc += dt * G.speed;
       while (acc >= 0.1 && n < 300) { E.tick(s, 0.1, out); acc -= 0.1; n++; }

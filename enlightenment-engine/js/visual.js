@@ -201,7 +201,41 @@
   var statics = false;
 
   // ---------------------------------------------------------------- statics
+  /* Sprites live in atlases (2026-11-30, EE-120): a sprite is a square inside one large canvas, { a: that canvas, x, y,
+   * s: its side }, and is drawn with blit(). WebKit (Safari, and every browser on an iPhone) keeps a canvas under about
+   * 256 × 257 px off the GPU, and every drawImage of such a canvas onto the Circle costs it ~80 µs: with each sprite a
+   * small canvas of its own, Act III's ~1,050 dots ran at 11 frames a second in Safari's engine on an M4 Max, at any
+   * resolution. Drawn from a large canvas, the same calls hold 60. Each square keeps a 2-px empty gutter, so a
+   * neighbour never bleeds into the edge of a scaled draw. A sprite is still painted on a small canvas of its own, as
+   * before, and copied into its square pixel for pixel: the browser paints a small canvas's gradients in software and
+   * a large one's on the GPU, which dithers them differently, so painting in the atlas would change the picture. */
+  var GUT = 2;
+  function atlas(cols, rows, side) {
+    var cell = side + 2 * GUT, c = document.createElement('canvas');
+    c.width = cols * cell; c.height = rows * cell;
+    return { cv: c, x: c.getContext('2d'), cols: cols, side: side };
+  }
+  function cell(A, i) {
+    var w = A.side + 2 * GUT;
+    return { a: A.cv, x: (i % A.cols) * w + GUT, y: Math.floor(i / A.cols) * w + GUT, s: A.side };
+  }
+  /* (a still, the share card and the picture, draws from each sprite's own canvas: drawn once, it keeps the exact pixels
+   * it always had; drawn from the atlas, ~0.5% of the Circle's colour values come out up to 11/255 apart: GPU sampling) */
+  function blit(c, sp, x, y, w, h) {
+    if (STILL) c.drawImage(sp.src, x, y, w, h);
+    else c.drawImage(sp.a, sp.x, sp.y, sp.s, sp.s, x, y, w, h);
+  }
+
   var SPRPX = STILL ? 256 : 96;     // still: sprites big enough for print
+  var SA = null, SAN = 0;           // the atlas of plain sprites: each colour's core and halo (written once)
+  /* a sprite painted on its own canvas (kept as sp.src, which the mixed sprites are made from) and copied into A */
+  function toAtlas(A, i, src) {
+    var sp = cell(A, i);
+    A.x.clearRect(sp.x - GUT, sp.y - GUT, sp.s + 2 * GUT, sp.s + 2 * GUT);
+    A.x.drawImage(src, sp.x, sp.y);
+    sp.src = src;
+    return sp;
+  }
   function makeSprite(rgb, kind) {
     var s = SPRPX, h = s / 2;
     var c = document.createElement('canvas'); c.width = c.height = s;
@@ -225,7 +259,7 @@
       g.addColorStop(1, rgba(rgb, 0));
     }
     x.fillStyle = g; x.fillRect(0, 0, s, s);
-    return c;
+    return toAtlas(SA, SAN++, c);
   }
 
   function setupStatics() {
@@ -235,6 +269,8 @@
       rose: mix(C.rose, C.ink, 0.12), amber: C.amber, teal: mix(C.teal, C.ink, 0.1), gold: C.gold,
       white: C.white, red: [226, 92, 70], peach: C.peach
     };
+    var nS = 2 * Object.keys(cols).length;
+    SA = atlas(8, Math.ceil(nS / 8), SPRPX); SAN = 0;      /* 800 × 200 px: large enough to be on the GPU in WebKit */
     for (var k in cols) { SPR[k] = makeSprite(cols[k], 'core'); HALO[k] = makeSprite(cols[k], 'halo'); }
     SPR.types = [SPR.rose, SPR.amber, SPR.teal];
     HALO.types = [HALO.rose, HALO.amber, HALO.teal];
@@ -346,8 +382,8 @@
     if (FRAME) { S = FRAME.s; R = Math.max(44, 0.13 * S); cx = FRAME.x; cy = FRAME.y; return; }
     S = Math.min(W, H); R = Math.max(44, 0.13 * S); cx = W / 2; cy = H * RINGY;
   }
-  /* Round 2 (EE-105; Bob's art review): on a laptop the ring sits at 42% of the stage's height, so the voice slot has
-   * the band above it and the card dock the lower third (set({ringY})). While a card that does not fit is open, the
+  /* Round 2 (EE-105; Bob's art review): the ring's height on the stage is set by the page (set({ringY}); EE-122, layout 2:
+   * 38% on a laptop, 44% on a phone, the voice slot under its words, the card dock below). While a card that does not fit is open, the
    * whole picture eases to 70% about the ring and moves up (set({lift})); a card never covers the ring. */
   var RINGY = 0.5, LIFT = { k: 0, s: 0.7, y: 0 }, liftE = 0;
   /* Text never crosses text (EE-105): while the voice slot's plate is up, a named dot's label that would fall under it
@@ -359,6 +395,21 @@
   /* (EE-108, item 9) the voice slot's plate (and a sequence's) is above the picture: under it the picture is painted out,
    * so no ray, dot or ring crosses its words (set({backing: [{x0, y0, x1, y1, a}]}), canvas CSS px, a = how visible) */
   var BACK = [];
+  /* (EE-122, Bob 2026-12-02: no hard box) the paint-out is feathered like the plate's scrim (css --feather): half dark at
+   * the plate's edge, full 12 px inside, gone 12–16 px outside. One sprite per size, drawn once (a shadow's blur on a
+   * spare canvas), then only drawImage each frame. */
+  var BACKSPR = {}, BACKN = 0, BFE = 16;
+  function backSprite(w, h) {
+    var k = w + 'x' + h + '@' + dpr, sp = BACKSPR[k];
+    if (sp) return sp;
+    if (++BACKN > 12) { BACKSPR = {}; BACKN = 1; }
+    var c = document.createElement('canvas'), x = c.getContext('2d'), off = 10000;
+    c.width = Math.ceil((w + 2 * BFE) * dpr); c.height = Math.ceil((h + 2 * BFE) * dpr);
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    x.shadowColor = rgba(C.night, 1); x.shadowBlur = 14 * dpr; x.shadowOffsetX = off * dpr;
+    x.fillStyle = rgba(C.night, 1); x.fillRect(BFE - off, BFE, w, h);
+    return (BACKSPR[k] = c);
+  }
   /* (EE-108, Muse) nothing in the picture is drawn through the press label or the words under the ring: their text
    * boxes are clipped out of every pass between the backdrop and the labels (set({clipOut: [...]}), canvas CSS px) */
   var CLIPOUT = [];
@@ -880,28 +931,45 @@
    * they can be added once beforehand: a sprite holds colour, tint and halo, already mixed, and the dot is one call
    * (two while it changes colour). Same picture: the tint is kept to 1/32, the halo's strength to the nearest of a
    * geometric ladder (±12% of a glow that is a few percent bright). Not used for blooms (their halo grows), the merge's
-   * white, very bright halos, or the stills (the share card and the picture keep the exact path). */
-  var MIXED = !STILL, MIX = {}, MIXN = 0, mixGq = -1, mixNew = 0;
+   * white, very bright halos, or the stills (the share card and the picture keep the exact path).
+   * (EE-120) The mixed sprites share one atlas (13 × 15 squares of 144 px). A sprite a dot asks for that is not there yet
+   * is noted, the dot is drawn the exact way for that one frame, and the sprite is made at the start of the next frame's
+   * dots, before any dot reads the atlas: writing into a canvas that this frame has already drawn from would make the
+   * browser copy all of it first. */
+  var MIXED = !STILL, MIX = {}, MIXN = 0, mixGq = -1, MIXQ = [], MA = null, MIXCAP = 192, MIXCOLS = 13, mixCv = null;
   var MIXR0 = 0.005, MIXRK = Math.log(1.25), MIXG = 32;
   function mixSprite(k, hk, gq, rq) {
     var key = (k * 4 + hk) * 64 + rq, m = MIX[key];
     if (m) return m;
-    if (mixNew >= 24) return null;                 /* at most 24 new sprites a frame; the rest draw the long way once */
-    if (MIXN >= 192) { MIX = {}; MIXN = 0; }
-    var big = Math.round(SPRPX * 1.5), o = (big - SPRPX) / 2, g = gq / MIXG, r = rq ? MIXR0 * Math.exp(MIXRK * (rq - 1)) : 0;
-    var sc = document.createElement('canvas'); sc.width = sc.height = big;
-    var x = sc.getContext('2d', { willReadFrequently: true });
-    x.globalCompositeOperation = 'lighter';
-    if (r > 0) { x.globalAlpha = Math.min(1, r); x.drawImage(hk === 3 ? HALO.gold : HALO.types[hk], 0, 0, big, big); }
-    if (g < 1) { x.globalAlpha = 1 - g; x.drawImage(SPR.types[k], o, o, SPRPX, SPRPX); }
-    if (g > 0) { x.globalAlpha = g; x.drawImage(SPR.gold, o, o, SPRPX, SPRPX); }
-    MIX[key] = sc; MIXN++; mixNew++;
-    return sc;
+    /* at most 24 new sprites a frame; until then the dot draws the long way */
+    if (MIXQ.length < 24 && !MIXQ.some(function (q) { return q[0] === key; })) MIXQ.push([key, k, hk, gq, rq]);
+    return null;
+  }
+  function makeMixed() {
+    if (!MIXQ.length) return;
+    var big = Math.round(SPRPX * 1.5), o = (big - SPRPX) / 2;
+    if (!MA) {
+      MA = atlas(MIXCOLS, Math.ceil(MIXCAP / MIXCOLS), big);
+      mixCv = document.createElement('canvas'); mixCv.width = mixCv.height = big;     /* each is mixed here first */
+    }
+    var x = mixCv.getContext('2d', { willReadFrequently: true });
+    for (var i = 0; i < MIXQ.length; i++) {
+      var q = MIXQ[i], key = q[0], k = q[1], hk = q[2], gq = q[3], rq = q[4];
+      if (gq !== mixGq || MIX[key]) continue;
+      if (MIXN >= MIXCAP) { MIX = {}; MIXN = 0; }
+      var g = gq / MIXG, r = rq ? MIXR0 * Math.exp(MIXRK * (rq - 1)) : 0;
+      x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, big, big);
+      x.globalCompositeOperation = 'lighter';
+      if (r > 0) { x.globalAlpha = Math.min(1, r); x.drawImage((hk === 3 ? HALO.gold : HALO.types[hk]).src, 0, 0, big, big); }
+      if (g < 1) { x.globalAlpha = 1 - g; x.drawImage(SPR.types[k].src, o, o, SPRPX, SPRPX); }
+      if (g > 0) { x.globalAlpha = g; x.drawImage(SPR.gold.src, o, o, SPRPX, SPRPX); }
+      MIX[key] = toAtlas(MA, MIXN, mixCv); MIX[key].src = null; MIXN++;
+    }
+    MIXQ.length = 0;
   }
   // the fast path of emitDot: false = draw this dot the long way
   function mixedDot(c, x, y, s, A, ab, bri, w0, w1, w2) {
-    var gq = Math.round(F.goldW * MIXG);
-    if (gq !== mixGq) { MIX = {}; MIXN = 0; mixGq = gq; }
+    var gq = mixGq;
     var extra = (bri > 1 ? (bri - 1) * 0.55 : 0) + F.rad * 0.12 + F.trust * 0.06, r = 0;
     if (extra > 0.01) { r = Math.min(1, A * extra) / ab; if (r > 1) return false; }
     var rq = r < MIXR0 ? 0 : Math.min(63, 1 + Math.round(Math.log(r / MIXR0) / MIXRK));
@@ -911,9 +979,9 @@
     var s0 = u0 && mixSprite(0, hk, gq, rq), s1 = u1 && mixSprite(1, hk, gq, rq), s2 = u2 && mixSprite(2, hk, gq, rq);
     if ((u0 && !s0) || (u1 && !s1) || (u2 && !s2)) return false;
     var big = s * 1.5, h = big / 2;
-    if (u0) { c.globalAlpha = ab * u0 / sum; c.drawImage(s0, x - h, y - h, big, big); }
-    if (u1) { c.globalAlpha = ab * u1 / sum; c.drawImage(s1, x - h, y - h, big, big); }
-    if (u2) { c.globalAlpha = ab * u2 / sum; c.drawImage(s2, x - h, y - h, big, big); }
+    if (u0) { c.globalAlpha = ab * u0 / sum; blit(c, s0, x - h, y - h, big, big); }
+    if (u1) { c.globalAlpha = ab * u1 / sum; blit(c, s1, x - h, y - h, big, big); }
+    if (u2) { c.globalAlpha = ab * u2 / sum; blit(c, s2, x - h, y - h, big, big); }
     return true;
   }
 
@@ -982,16 +1050,16 @@
         return;
       }
       if (whiteW > 0) { bw *= 1 - whiteW; gw *= 1 - whiteW; }
-      if (w0 * bw > 0.01) { c.globalAlpha = ab * w0 * bw; c.drawImage(SPR.rose, x - hs, y - hs, s, s); }
-      if (w1 * bw > 0.01) { c.globalAlpha = ab * w1 * bw; c.drawImage(SPR.amber, x - hs, y - hs, s, s); }
-      if (w2 * bw > 0.01) { c.globalAlpha = ab * w2 * bw; c.drawImage(SPR.teal, x - hs, y - hs, s, s); }
-      if (gw > 0.01) { c.globalAlpha = ab * gw; c.drawImage(SPR.gold, x - hs, y - hs, s, s); }
-      if (whiteW > 0.01) { c.globalAlpha = ab * whiteW; c.drawImage(SPR.white, x - hs, y - hs, s, s); }
+      if (w0 * bw > 0.01) { c.globalAlpha = ab * w0 * bw; blit(c, SPR.rose, x - hs, y - hs, s, s); }
+      if (w1 * bw > 0.01) { c.globalAlpha = ab * w1 * bw; blit(c, SPR.amber, x - hs, y - hs, s, s); }
+      if (w2 * bw > 0.01) { c.globalAlpha = ab * w2 * bw; blit(c, SPR.teal, x - hs, y - hs, s, s); }
+      if (gw > 0.01) { c.globalAlpha = ab * gw; blit(c, SPR.gold, x - hs, y - hs, s, s); }
+      if (whiteW > 0.01) { c.globalAlpha = ab * whiteW; blit(c, SPR.white, x - hs, y - hs, s, s); }
       var extra = (bri > 1 ? (bri - 1) * 0.55 : 0) + bloom * 0.7 + F.rad * 0.12 + F.trust * 0.06;
       if (extra > 0.01) {
         var hz = s * (1.5 + 1.2 * bloom);
         c.globalAlpha = Math.min(1, A * extra);
-        c.drawImage(whiteW > 0.5 ? HALO.white : (F.goldW > 0.5 ? HALO.gold : HALO.types[w0 >= w1 && w0 >= w2 ? 0 : (w1 >= w2 ? 1 : 2)]),
+        blit(c, whiteW > 0.5 ? HALO.white : (F.goldW > 0.5 ? HALO.gold : HALO.types[w0 >= w1 && w0 >= w2 ? 0 : (w1 >= w2 ? 1 : 2)]),
           x - hz / 2, y - hz / 2, hz, hz);
       }
     }
@@ -999,7 +1067,7 @@
   }
 
   function drawDots(c, now, dt) {
-    nDrawn = 0; mixNew = 0;
+    nDrawn = 0;
     var vis = ez.vis3 * EO.dots;
     F.dotVis = vis;
     if (vis < 0.003 || dotsN <= 0) return;
@@ -1010,6 +1078,11 @@
     G.spacing = Math.sqrt(Math.PI * cNow);
     G.rOut = Math.max(G.r0 + 1, rOf(Math.max(0, n - 0.5), cNow));
     F.goldW = clamp01(0.88 * F.rad + 0.1 * F.trust * (1 - F.rad));
+    if (MIXED) {
+      var gq = Math.round(F.goldW * MIXG);
+      if (gq !== mixGq) { MIX = {}; MIXN = 0; mixGq = gq; MIXQ.length = 0; }
+      makeMixed();
+    }
     ripN = F.rip.length;
     c.globalCompositeOperation = 'lighter';
     var joinBoost = now - fx.join < 1.4;
@@ -1295,7 +1368,7 @@
         c.strokeStyle = rgba([235, 96, 76], 0.6 * (1 - t2 / 1.1) * alpha); c.lineWidth = 1.2;
         c.beginPath(); c.arc(kpt[0], kpt[1], rr, 0, TAU); c.stroke();
         var hz = kr * 14;
-        c.globalAlpha = 0.65 * pk * alpha; c.drawImage(HALO.red, kpt[0] - hz / 2, kpt[1] - hz / 2, hz, hz); c.globalAlpha = 1;
+        c.globalAlpha = 0.65 * pk * alpha; blit(c, HALO.red, kpt[0] - hz / 2, kpt[1] - hz / 2, hz, hz); c.globalAlpha = 1;
         c.globalCompositeOperation = 'source-over';
       }
     }
@@ -1338,8 +1411,8 @@
         var ex = p[2 * (n - 1)], ey = p[2 * (n - 1) + 1];
         c.globalCompositeOperation = 'lighter';
         var hz = 26 * (1 - t / 0.4) + 6;
-        c.globalAlpha = 0.7 * (1 - t / 0.4); c.drawImage(HALO.red, ex - hz / 2, ey - hz / 2, hz, hz);
-        c.globalAlpha = 0.5 * (1 - t / 0.4); c.drawImage(SPR.gold, ex - hz / 4, ey - hz / 4, hz / 2, hz / 2);
+        c.globalAlpha = 0.7 * (1 - t / 0.4); blit(c, HALO.red, ex - hz / 2, ey - hz / 2, hz, hz);
+        c.globalAlpha = 0.5 * (1 - t / 0.4); blit(c, SPR.gold, ex - hz / 4, ey - hz / 4, hz / 2, hz / 2);
         c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
       }
     }
@@ -1740,7 +1813,7 @@
       a *= mv * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(T * m.tf + m.tw)));
       if (a < 0.01) continue;
       var s = m.size * 9;
-      c.globalAlpha = a; c.drawImage(sp, x - s / 2, y - s / 2, s, s);
+      c.globalAlpha = a; blit(c, sp, x - s / 2, y - s / 2, s, s);
     }
     c.globalAlpha = 1;
   }
@@ -1888,10 +1961,10 @@
       var a = v * tw * 0.8, cc = confCols[p.col];
       if (p.type === 0) {
         var s = base * p.size * 7;
-        c.globalAlpha = a; c.drawImage(cc[0], x - s / 2, y - s / 2, s, s);
+        c.globalAlpha = a; blit(c, cc[0], x - s / 2, y - s / 2, s, s);
       } else {   // a soft four-point glint that swells and fades
         var gl = base * p.size * (1.2 + 2.2 * tw * tw), gs = base * p.size * 4;
-        c.globalAlpha = a * 0.7; c.drawImage(cc[0], x - gs / 2, y - gs / 2, gs, gs);
+        c.globalAlpha = a * 0.7; blit(c, cc[0], x - gs / 2, y - gs / 2, gs, gs);
         c.globalAlpha = 1;
         c.strokeStyle = rgba(mix(cc[1], C.white, 0.55), a * 0.55 * tw); c.lineWidth = 0.8;
         c.beginPath(); c.moveTo(x - gl, y); c.lineTo(x + gl, y); c.moveTo(x, y - gl); c.lineTo(x, y + gl); c.stroke();
@@ -1926,7 +1999,7 @@
       var a = Math.sin(Math.PI * clamp01(m.age / m.life)) * 0.55 * vis;
       if (a < 0.01) continue;
       var s = m.size * 10, x = m.x + Math.sin(m.age * 0.9 + m.sw) * 4;
-      c.globalAlpha = a; c.drawImage(SPR.gold, x - s / 2, m.y - s / 2, s, s);
+      c.globalAlpha = a; blit(c, SPR.gold, x - s / 2, m.y - s / 2, s, s);
     }
     c.globalAlpha = 1;
   }
@@ -2303,7 +2376,12 @@
     if (BACK.length && !tg.finale) {
       c.globalCompositeOperation = 'source-over';
       c.fillStyle = rgba(C.night, 1);
-      for (var bk = 0; bk < BACK.length; bk++) { var B = BACK[bk]; c.globalAlpha = clamp01(B.a) * 0.92; c.fillRect(B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0); }
+      for (var bk = 0; bk < BACK.length; bk++) {
+        var B = BACK[bk], bw = Math.round(B.x1 - B.x0), bh = Math.round(B.y1 - B.y0);
+        if (!(bw > 0 && bh > 0)) continue;
+        c.globalAlpha = clamp01(B.a) * 0.92;
+        c.drawImage(backSprite(bw, bh), B.x0 - BFE, B.y0 - BFE, bw + 2 * BFE, bh + 2 * BFE);
+      }
       c.globalAlpha = 1;
     }
 

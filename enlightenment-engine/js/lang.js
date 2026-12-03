@@ -120,7 +120,10 @@
     }
     files.forEach(function (name) {
       var el = document.createElement('script');
-      el.src = BASE + name + code + '.js';
+      /* (EE-124) a website build (tools/build-site.js) names each file's version (window.EE_LANG_V, a hash of its
+       * contents): a browser that kept an older copy fetches the new one */
+      var v = window.EE_LANG_V && window.EE_LANG_V[name + code];
+      el.src = BASE + name + code + '.js' + (v ? '?v=' + v : '');
       el.async = false;
       el.onload = one;
       el.onerror = function () { el.remove(); one(); };      /* launch.<code>.js is optional; story.<code>.js is not */

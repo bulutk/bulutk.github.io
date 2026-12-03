@@ -469,10 +469,13 @@
     /* X: everything that scales word of mouth, and an invitation made on the breath */
     /* the Circle slows as it nears everyone; in Act IV less steeply, so the last of the world does not drag (round 2) */
     var X = outreachEff * trustM * gMul * Math.pow(Math.max(0, 1 - F / D.K), s.act >= 4 ? a4.damp : 1);
-    var people = 0, tap = 1, T3 = a3.tap, meet = s.act === 3 && s.joined < a3.first.n;
-    if (F < T3.until) tap = T3.base + (1 - T3.base) * Math.pow(Math.max(0, (F - a3.first.n) / (T3.until - a3.first.n)), T3.pow);
-    if (meet) tap = 0;
-    if (s.act >= 3) people = (flat * gMul + r * F * X) * all * tap;
+    /* (EE-118) Act III: the Circle tops out near act3.preCap.mul × the Global Broadcast's people until it is bought */
+    var capF = s.act === 3 ? Math.max(0, 1 - Math.pow(F / (a3.project.people * a3.preCap.mul), a3.preCap.pow)) : 1;
+    X *= capF;
+    /* (EE-121) no tap: every row pays what its line says from the moment it is bought. While the twelve are met one at
+     * a time nobody else comes (and nothing can be bought: the rows open with the twelfth) */
+    var people = 0, meet = s.act === 3 && s.joined < a3.first.n;
+    if (s.act >= 3 && !meet) people = (flat * gMul + r * F * X) * all;
 
     /* Energy */
     var eMul = 1, ePress = 1;
@@ -487,7 +490,9 @@
     var act = s.act, flatP, share, sig = 1 + D.sigilBonus * s.meta.sigils, ps = D.pressSeconds[act] || 0;
     if (act === 1) { flatP = sig; share = 0; }
     else if (act === 2) { flatP = sig; share = ps * insight; }
-    else if (act === 3) { flatP = pPress * gMul * sig * tap; share = a3.invite * pPress * F * X * sig * tap; }
+    /* (EE-121) an Invite's share of the Circle is people bringing people: it comes with Word of Mouth and is sped by the
+     * rows that speed Word of Mouth (wm: their product), so before Word of Mouth the rate holds between purchases */
+    else if (act === 3) { var wm = up.mouth ? r / a3.up.mouth.r : 0; flatP = pPress * gMul * sig; share = a3.invite * wm * pPress * F * X * sig; }
     else { flatP = ePress * sig; share = ps * ePress * energy; }
     if (!live) { flatP = 0; share = 0; }
 
@@ -495,7 +500,9 @@
       clarity: clarity, insight: insight,
       people: people, flat: flat, r: r, energy: energy,
       T: tg.T, raw: tg.raw, scale: tg.scale, trustM: trustM,
-      pressFlat: flatP, pressShare: share, live: live, hum: hum * humX * iMul * all
+      pressFlat: flatP, pressShare: share, live: live, hum: hum * humX * iMul * all,
+      gMul: gMul, all: all, X: X,      /* (EE-121) what scales the rows' people and word of mouth (tools/eyepass/rate.js) */
+      pPress: pPress, capF: capF, sig: sig
     };
   };
 
@@ -504,6 +511,33 @@
   E.trustN = function (s) { var t = Math.max(0, s.trust || 0), f = D.trustFull || 8; return t >= f ? t : Math.sqrt(f * t); };
   E.actRes = function (s) { return ['clarity', 'clarity', 'insight', 'followers', 'energy'][s.act]; };
   function actRate(s, r) { return [0, r.clarity, r.insight, r.people, r.energy][s.act]; }
+  /* What Hum's own breath pays (E.cycleEnd): the act's press × onMult, no streak; Head doubles it. */
+  function humPay(s, r) { return (r.pressFlat + r.pressShare) * D.breath.onMult * (s.up.head ? D.act2.fork.head : 1); }
+  /* (EE-121) what Hum's breath pays each breath, or 0 while it is not breathing: before the handover, while a knot is sat
+   * through, while the twelve are met one at a time, outside play */
+  E.humBreath = function (s, r) {
+    boot();
+    if (s.phase !== 'play' || s.act < 2 || !s.flags.handover || s.sit || meeting(s)) return 0;
+    return humPay(s, r || E.rates(s));
+  };
+  /* (EE-121) the part of Hum's breath that is a share of the Circle (Act III: Word of Mouth's; Act IV: of the Energy) */
+  E.humShare = function (s, r) {
+    r = r || E.rates(s);
+    var all = E.humBreath(s, r);
+    return all > 0 ? all * r.pressShare / (r.pressFlat + r.pressShare) : 0;
+  };
+  /* (EE-121; Bulut, 2026-11-30: "it is not really 5 per sec, I see it jumping even +100") the rate under each count is
+   * the real average gain a second, computed, not sampled: the steady income, and in Acts III–IV Hum's breath spread over
+   * the breath it comes once in (63% of the Circle's gain in a run that bought every row). The player's own breaths and
+   * one-off rewards (the stillness bonus, an orb) are not in it: each shows its own "+N". Keyed by resource. */
+  E.shownRates = function (s, r) {
+    boot();
+    r = r || E.rates(s);
+    var o = { clarity: r.clarity, insight: r.insight, followers: r.people, energy: r.energy };
+    if (s.act >= 3) o[E.actRes(s)] += E.humBreath(s, r) / E.period(s);
+    return o;
+  };
+  E.shown = function (s, r) { return E.shownRates(s, r)[E.actRes(s)]; };
 
   function meeting(s) { return s.act === 3 && s.joined < D.act3.first.n; }   /* the first twelve, one at a time */
   function gain(s, res, amt) {
@@ -521,8 +555,8 @@
     s.joined += 1;
     s.res.followers = s.joined;
     s.first.last = s.t; s.first.want = 0;
-    /* (EE-111) the Circle's rows open with the `offerAt`-th arrival: the Local Meetup offer is timed from it */
-    if (s.joined === D.act3.first.offerAt) s.flags.meetT = s.t;
+    /* (EE-121) the Circle's rows open with the twelfth: the Local Meetup offer is timed from it */
+    if (s.joined === D.act3.first.n) s.flags.meetT = s.t;
     out.push({ type: 'join', i: s.joined - 1 });
     /* a named arrival is the answer to an Invite, and new: the next waits until this one has been read */
     log(s, out, ST.act3.joined, { name: p.name, city: p.city, line: E.lifeLine(s, s.joined - 1) }, 'reply', { nw: 1, join: 1 });
@@ -713,7 +747,7 @@
     } else if (hb.last === cyc) return null;
     hb.last = cyc;
     var r = E.rates(s), res = E.actRes(s);
-    var amt = (r.pressFlat + r.pressShare) * D.breath.onMult * (s.up.head ? D.act2.fork.head : 1);
+    var amt = humPay(s, r);
     if (meeting(s)) amt = 0;
     if (res === 'followers') amt = Math.min(amt, Math.max(0, D.K * D.act4.closeAt - s.res.followers));
     amt = gain(s, res, amt);
@@ -748,11 +782,14 @@
     gain(s, 'insight', r.insight * secs);
     if (s.act >= 3) gain(s, 'followers', Math.min(r.people * secs, D.K * D.act4.closeAt - s.res.followers));
     gain(s, 'energy', r.energy * secs);
-    if (n === 0) log(s, out, ST.stillness.line, null, 'reply');
-    else if (n <= ST.stillness.again.length) log(s, out, ST.stillness.again[n - 1], null, 'reply');
+    /* (EE-121) every time it pays, its line is said, so the count's jump has a cause on the screen: the stillness line,
+     * then the `again` lines in turn (they were said twice and then the bonus paid in silence) */
+    var A = ST.stillness.again;
+    log(s, out, n === 0 ? ST.stillness.line : A[(n - 1) % A.length], null, 'reply');
     bead(s, out, 'assignment');
     var p = { res: E.actRes(s), amt: actRate(s, r) * secs };
-    out.push({ type: 'float', res: p.res, amt: p.amt });
+    /* (EE-121) its "+N" rises at the count it paid into */
+    out.push({ type: 'float', res: p.res, amt: p.amt, at: 'count' });
   };
   E.restless = function (s, out) {
     if (s.flags.restless) return;
@@ -796,7 +833,7 @@
       L.push({ id: 'listen', grp: 'hum', kind: 'gen', cur: 'insight', cost: genCost(s, 'listen'), level: s.up.listen || 0, owned: !!s.up.listen, ok: !!f.handover || !!s.up.listen });
       L.push({ id: 'threads', grp: 'hum', kind: 'gen', cur: 'insight', cost: genCost(s, 'threads'), level: s.up.threads || 0, owned: !!s.up.threads });
       L.push({ id: 'jar', grp: 'hum', kind: 'one', cur: 'insight', cost: oneCost(s, a2.jar.cost), owned: !!s.up.jar });
-      L.push({ id: 'p_speak', grp: 'hum', kind: 'project', cur: 'insight', cost: a2.project.cost, owned: !!f.speak, ok: (!!f.speakSeen && beats('p_speak')) || !!f.speak });
+      L.push({ id: 'p_speak', grp: 'hum', kind: 'project', cur: 'insight', cost: a2.project.cost, owned: !!f.speak, ok: (!!f.speakSeen && beats('p_speak') && s.t >= (f.a2T || 0) + a2.project.after) || !!f.speak });
     } else if (act === 3) {
       for (i = 0; i < a3.order.length; i++) { id = a3.order[i]; L.push({ id: id, grp: 'circle', kind: 'one', cur: 'insight', cost: a3.up[id].cost, need: need3(s, id, a3.up[id].need) || undefined, owned: !!s.up[id] }); }
       L.push({ id: 'p_broadcast', grp: 'circle', kind: 'project', cur: 'insight', cost: a3.project.cost, need: need3(s, 'p_broadcast', a3.project.people), owned: !!f.broadcastBought, ok: (!!s.up.dynamo && s.answers.keep != null) || !!f.broadcastBought });
@@ -840,8 +877,8 @@
       var fk = s.flags.fork;
       if (fk) { var other = fk === 'head' ? 'heart' : 'head'; push({ id: other, grp: 'hum', kind: 'one', cur: 'insight', cost: oneCost(s, D.act2.fork.other), owned: !!s.up[other] }); }
     }
-    /* Act III: nothing to buy until the first `offerAt` of the twelve are in (EE-111: the rest keep arriving meanwhile) */
-    if (s.act >= 3 && s.joined >= D.act3.first.offerAt) walk(3);
+    /* Act III: nothing to buy until the twelve are in (EE-121; EE-111 had opened the rows at the fourth) */
+    if (s.act >= 3 && s.joined >= D.act3.first.n) walk(3);
     /* Act IV: the twelve's projects, three on the table at a time; the n-th purchase costs the n-th cost, whichever it is */
     if (s.act >= 4) {
       for (i = 0; i < a4.order.length; i++) if (s.up[a4.order[i]]) push({ id: a4.order[i], grp: 'engine', kind: 'one', cur: 'energy', cost: 0, owned: true });
@@ -875,7 +912,14 @@
     boot();
     try {
       if (id === 'jar') return E.num(Math.max(1, Math.round(E.rates(s).insight * D.small.thought.pass)));
-      if (id === 'mouth') { var m = D.act3.up.mouth.r * 60 * 100; return trim(m, 1); }
+      /* (EE-121) Word of Mouth: its own share a minute and what a breath of Hum's then invites of the Circle, as the
+       * breath is now (Open Forum, Head); Trust and boosts multiply it and say so themselves */
+      if (id === 'mouth') {
+        var M = D.act3.up.mouth, pp = 1, o3 = D.act3.order;
+        for (var q = 0; q < o3.length; q++) if (s.up[o3[q]] && D.act3.up[o3[q]].press) pp *= D.act3.up[o3[q]].press;
+        var perS = M.r + D.act3.invite * pp * D.breath.onMult * (s.up.head ? D.act2.fork.head : 1) / E.period(s);
+        return trim(perS * 60 * 100, 1);
+      }
       if (id === 'dynamo') {
         var c = Object.assign({}, s, { up: Object.assign({}, s.up, { dynamo: 1 }) });
         var en = E.rates(c).energy;
@@ -895,8 +939,8 @@
        * its bar fills toward the cost and its button turns gold when it can be bought */
       var early = (it.id === 'metronome' && it.offer && s.act === 1 && s.clicks > 0 &&
         (s.clicks >= ST.firstBreaths.length || s.t - (f.firstT || 0) >= D.act1.offerAfter)) ||
-        /* (EE-110, item 4) Local Meetup's the same way, once the fourth of the twelve is in (EE-111): within 10 s */
-        (it.id === 'meetup' && it.offer && s.act === 3 && s.joined >= D.act3.first.offerAt);
+        /* (EE-110, item 4) Local Meetup's the same way, once the twelfth is in (EE-121): within 5 s */
+        (it.id === 'meetup' && it.offer && s.act === 3 && s.joined >= D.act3.first.n);
       if (!OFFER[it.id] || !(it.can || early)) continue;
       /* a panel's first row lives only on its card until bought: whenever the card is missing, it is offered again */
       var queued = false;
@@ -914,9 +958,10 @@
    * a gold breath pays, whichever it changed. */
   E.worth = function (s) {
     var r = E.rates(s), B = D.breath, res = E.actRes(s);
-    var rate = res === 'clarity' ? r.clarity : res === 'insight' ? r.insight : res === 'followers' ? r.people : r.energy;
+    var rate = E.shown(s, r);      /* (EE-121) the number under the count, Hum's breath included */
     var best = (r.pressFlat + r.pressShare) * B.onMult * E.goldMult(s, B.streakCap);
-    return { res: res, rate: rate, breath: best, energy: r.energy };
+    /* (EE-124) and every counter's own rate: a row of an earlier act (Listen in Act III) changes a number too */
+    return { res: res, rate: rate, breath: best, energy: r.energy, rates: E.shownRates(s, r) };
   };
 
   /* (EE-112) the act's turn, set off by buying its closing project, goes to the head of the queue, but behind a card on the
@@ -1052,6 +1097,7 @@
     CARD = false;                          /* what follows an act turn is said on the stage, after its title */
     if (X) X.act(s);
     if (n === 2) {
+      s.flags.a2T = s.t;                   /* (EE-118) when Act II began: Let {hum} talk to the others waits act2.project.after s from here */
       log(s, out, ST.act2.open, null, 'act');
       s.th.next = s.t + between(s, D.act2.thoughtGap[0], D.act2.thoughtGap[1]);
       s.chat.next = s.t + D.small.chatter[2] * 0.6;
@@ -1097,7 +1143,14 @@
     /* Act I */
     /* the who-card (EE-116): just after the tracker's smile line, never before `personAt` s of play; a player the line has
      * not reached by the time Pattern Model is affordable gets it then */
-    if (!f.person && s.act === 1 && s.t >= D.act1.personAt && (s.trk.i >= D.act1.personAfter || s.res.clarity >= D.act1.project.cost)) { f.person = 1; q.push({ k: 'person' }); }
+    if (!f.person && s.act === 1 && s.t >= D.act1.personAt && (s.trk.i >= D.act1.personAfter || s.res.clarity >= D.act1.project.cost)) {
+      f.person = 1;
+      /* (EE-118) a stray thought queued just before the smile line does not go ahead of it (calm-norows: one queued 3 s
+       * before, then a reply and a hint, and the who-card came 30.6 s after the line); one already on the stage stays */
+      var dc = s.dir && s.dir.card;
+      for (i = q.length - 1; i >= 0; i--) if (q[i].k === 'thought' && !(i === 0 && dc && dc.k === 'thought')) q.splice(i, 1);
+      q.push({ k: 'person' });
+    }
     var dawn = Math.min(1, s.tot.clarity / D.act1.dawnAt);
     /* the dawn lines are ambient: offered when due, said when there is room (the director picks the line then) */
     if (X && s.dawnIdx < ST.dawn.length && dawn >= ST.dawn[s.dawnIdx].at && s.t >= (s.dir.retry.dawn || 0) && !X.pending(s, function (x) { return x.src === 'dawn'; })) X.say(s, out, { k: 'ambient', src: 'dawn' });
@@ -1136,6 +1189,10 @@
     if (s.act >= 2) {
       var ti = s.tot.insight;
       if (!f.whyAmI && ti >= a2.whyAmI) { f.whyAmI = 1; log(s, out, ST.act2.whyAmI); }
+      /* (EE-118) Hum asks the person's name, once a run, of everyone who chose someone: after the handover (its fourth line
+       * tells you to think about them, in the relationship's words), after the first Listen offer has had its turn (bought,
+       * or let go by), and never sooner than nameAsk.after s after Hum was named. It waits for its turn like a question. */
+      if (!f.pname && s.person && s.act === 2 && f.handover && (s.up.listen || f.offerGone_listen) && s.t >= (f.nameT || 0) + D.act2.nameAsk.after) { f.pname = 1; q.push({ k: 'pname' }); }
       if (!f.q_sleep && ti >= a2.sleep) { f.q_sleep = 1; q.push({ k: 'question', id: 'sleep' }); }
       if (!f.h_alive && ti >= a2.h_alive) { f.h_alive = 1; q.push({ k: 'decision', id: 'h_alive' }); }
       /* Head or Heart: the act's real choice (merged design §5) */
@@ -1171,8 +1228,8 @@
       }
       /* (EE-111) the Circle's purchases: the clock since the last one, and a row's people fall back to the count after
        * `act3.fallback` s (need3) */
-      if (s.joined >= D.act3.first.offerAt) {
-        /* (EE-111) a save or a jump past the fourth arrival without its moment: the offer's clock starts now */
+      if (s.joined >= D.act3.first.n) {
+        /* (EE-111) a save or a jump past the twelfth arrival without its moment: the offer's clock starts now */
         if (f.meetT == null) f.meetT = s.t;
         var own3 = 0, next3 = null;
         for (i = 0; i < a3o.length; i++) { if (s.up[a3o[i]]) own3++; else if (!next3) next3 = a3o[i]; }
@@ -1420,11 +1477,12 @@
         break;
       }
       case 'pname': {
-        /* Hum asks their name, right after being named (EE-116): a name, or kept; Act II turns once it is answered */
+        /* Hum asks their name, after the handover (EE-118): a name, or kept. A save from before EE-118 can hold this card
+         * still in Act I, right after Hum was named: Act II turns once it is answered, as it did then */
         var pn = choice.keep ? '' : String(choice.text || '').trim().slice(0, 40);
         if (pn && s.person) { s.person.ref = pn; s.person.named = true; }
         logAs(s, out, pn || ST.ui.card.keep, 'you');
-        setAct(s, 2, out);
+        if (s.act < 2) setAct(s, 2, out);
         break;
       }
       case 'thought': {
@@ -1535,8 +1593,8 @@
         s.hum = name || ST.wake.namePlaceholder;
         log(s, out, ST.wake.nameAfter);
         bead(s, out, 'named');
-        /* (EE-116) it asks for a name back: the one you smiled about. Asked once a run, of everyone who chose someone */
-        if (s.person && !s.flags.pname) { s.flags.pname = 1; s.queue.unshift({ k: 'pname', ch: 1 }); break; }
+        /* (EE-118) its ask for the person's name back comes later, after the handover (the clock, Act II): timed from here */
+        s.flags.nameT = s.t;
         setAct(s, 2, out);
         break;
       }
@@ -1798,8 +1856,8 @@
         }
       } else if (c && X && dd && !dd.card && s.phase === 'play') b.lastCard = null;
 
-      /* until the fourth of the twelve there is nothing to buy, by design: the wait clock starts there (EE-111) */
-      if (s.act >= 3 && s.joined >= D.act3.first.offerAt && b.marks.meet == null) { b.marks.meet = b.clock; b.lastBuy = b.clock; }
+      /* until the twelfth there is nothing to buy, by design: the wait clock starts there (EE-121) */
+      if (s.act >= 3 && s.joined >= D.act3.first.n && b.marks.meet == null) { b.marks.meet = b.clock; b.lastBuy = b.clock; }
       if (s.act >= 3 && s.joined >= 12 && b.marks.twelve == null) b.marks.twelve = b.clock;
 
       /* buy the cheapest thing as soon as it is affordable; once a project is on the table, save for it */

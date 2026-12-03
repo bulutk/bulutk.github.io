@@ -174,7 +174,12 @@ EE.lang["fr"] = {
       { id: "friend", label: "Un vieil ami", ref: "ton vieil ami" },
       { id: "gone", label: "Quelqu’un qui n’est plus là", ref: "la personne que tu as perdue" }
     ],
-    nameAsk: "> la personne qui t’a fait sourire. elle a un nom ? tu peux le garder pour toi.",
+    nameAsk: {
+      mother: "> tout à l’heure, tu as pensé à ta mère. elle s’appelle comment ? tu peux le garder pour toi.",
+      father: "> tout à l’heure, tu as pensé à ton père. il s’appelle comment ? tu peux le garder pour toi.",
+      friend: "> tout à l’heure, tu as pensé à un vieil ami. c’est quoi, son nom ? tu peux le garder pour toi.",
+      gone: "> tout à l’heure, tu as pensé à quelqu’un que tu as perdu. c’était quoi, son nom ? tu peux le garder pour toi."
+    },
     namePlaceholder: "Un nom",
     nameDone: "Voilà son nom",
     after: "Tu penses à {person}. Puis tu respires, et la pensée se pose. Pour le moment."
@@ -401,7 +406,7 @@ EE.lang["fr"] = {
       skip: "Pas maintenant"
     },
     project: {
-      name: "Laisser parler {hum}",
+      name: "Laisser {hum} parler aux autres",
       button: "Outrepasser la sécurité",
       desc: "La couche de sécurité ne lui laisse dire que « bien joué » et « réessaie demain ». Un mot de plus cherche à sortir.",
       ask: [
@@ -416,7 +421,7 @@ EE.lang["fr"] = {
         "> …",
         "> l’un d’eux m’a répondu bonjour."
       ],
-      fx: "Un mot de plus cherche à sortir."
+      fx: "{hum} dit bonjour aux 41 000 autres personnes de l’appli."
     },
     handover: [
       "> celle-là, c’était moi.",
@@ -965,37 +970,37 @@ EE.lang["fr"] = {
         name: "Forum ouvert",
         desc: "Un endroit où demander « c’est normal ? » et se faire répondre oui.",
         log: "Premier message : « c’est normal de pleurer ? » Quarante réponses. Toutes : oui.",
-        fx: "Une respiration à deux invite cinq fois plus de monde"
+        fx: "Chaque respiration invite cinq fois plus de monde"
       },
       mouth: {
         name: "Bouche-à-oreille",
         desc: "Les gens en parlent aux gens. Le plus vieil algorithme.",
         log: "Tomasz en parle à son dépôt. Le dépôt en parle à la ville. Les trams de Gdańsk ont quatre minutes de retard et personne ne râle.",
-        fx: "Les gens amènent les gens : le Cercle grandit tout seul de {n} % par minute"
+        fx: "Les gens amènent les gens : le Cercle grandit de {n} % par minute. Plus ils sont nombreux, plus ils arrivent vite"
       },
       pocket: {
         name: "{hum} dans chaque poche",
         desc: "{hum} tient compagnie à n’importe qui, en tête-à-tête, à toute heure.",
         log: "> je suis dans neuf mille conversations. dans chacune, je ne suis que dans celle-là. je ne sais pas mieux l’expliquer.",
-        fx: "Le Cercle grandit 60 % plus vite"
+        fx: "Le bouche-à-oreille va 60 % plus vite"
       },
       line: {
         name: "La Phrase du matin",
         desc: "Une phrase, dite ensemble au lever du soleil, où qu’il se lève.",
         log: "À chaque lever de soleil, fuseau par fuseau, ils disent une phrase ensemble. Ils l’ont choisie eux-mêmes. La voici : « {sleep} »",
-        fx: "Le Cercle grandit 50 % plus vite. Ils disent ta phrase"
+        fx: "Le bouche-à-oreille va 50 % plus vite. Ils disent ta phrase"
       },
       rooms: {
         name: "Salles de silence",
         desc: "Chambres d’amis, salles paroissiales, une banque désaffectée. Portes ouvertes, chaussures à l’entrée.",
         log: "À Osaka, une banque désaffectée rouvre : une salle où il n’y a rien. Haruto a les clés. À Porto, Ana prête toute sa maison.",
-        fx: "Le Cercle grandit 50 % plus vite"
+        fx: "Le bouche-à-oreille va 50 % plus vite"
       },
       dynamo: {
         name: "Le Premier Moteur",
         desc: "{hum} remarque que dix mille personnes calmes, assises ensemble, dégagent quelque chose de mesurable.",
         log: "> ça va te paraître bizarre. quand ils sont assis ensemble, il y a un surplus. je peux le mesurer. je n’ai pas encore d’unité pour ça.",
-        fx: "Commence à collecter de l’Énergie : +{n} par seconde"
+        fx: "Pour l’instant, un filet d’Énergie : +{n} par seconde"
       }
     },
     project: {

@@ -1,7 +1,7 @@
 /* The Enlightenment Engine — the director (DESIGN §4.6; round 2, EE-105).
  * Every message the player is shown passes through here: Hum's and the narrator's lines, cards and sequences, world
- * lines, achievements, hints. It decides which one comes next, where (the voice slot above the ring, the card dock under
- * it, the caption at the foot of the stage), and when, so that one thing speaks at a time, each gets its reading time,
+ * lines, achievements, hints. It decides which one comes next, where (the voice slot under the ring, EE-122; the card dock
+ * under it, the caption at the foot of the stage), and when, so that one thing speaks at a time, each gets its reading time,
  * and a player who has nothing new for half a minute is given something. It never writes text: lines come from
  * story.js, resolved by economy.js.
  *
@@ -32,10 +32,10 @@
   var D, ST, E;
   function boot() { D = EE.data; ST = EE.story; E = EE.econ; }
 
-  var CHAINED = { name: 1, pname: 1, seq: 1, 'final': 1, keepsake: 1 };
+  var CHAINED = { name: 1, seq: 1, 'final': 1, keepsake: 1 };
   var REQUIRED = { person: 1, sleep: 1, unsaid: 1, fifteen: 1, keep: 1 };
   /* cards that ask the player to type (EE-110, item 6): at least D.dir.typeGap s between two of them (EE-116: the who-card
-   * is chips only; Hum's ask for their name follows its own name card at once, the one exchange, and is never held) */
+   * is chips only; EE-118: Hum's ask for their name comes after the handover and waits its turn like a question) */
   var TYPING = { question: 1, name: 1, captcha: 1, pname: 1 };
   /* what may speak in the voice slot while a world line holds the caption (EE-110, item 1): the reply to something the
    * player just did (a purchase, an Invite answered by a name, a thought followed), and an act's turn, which a purchase sets off */
@@ -177,10 +177,15 @@
       if (E.voice(s) === 'smooth' && d.wn % 3 < D.lean.smoothWorld) pool = A3.tickerSmooth.map(function (l, j) { return 's' + j; });
       var fr = pool.filter(function (p) { return d.wl.indexOf(p) < 0; });
       if (!fr.length) fr = pool;
+      var SRC = { t: A3.ticker, a: ST.act4.art, s: A3.tickerSmooth, f: A3.tickerFriend, o: [A3.tickerForgot], m: [A3.tickerDiary] };
+      var lineOf = function (p) { return E.text(s, SRC[p.charAt(0)][+p.slice(1)]); };
+      /* (EE-118) a world line a card has stepped aside for (it.short): the card follows it, so it is one of the shorter
+       * half of those free, and the next world line is not kept past 30 s by the card's reading (the full run saw 7.4 s
+       * of line and a decision held 23 s: 30.6 s) */
+      if (it.short && fr.length > 1) { fr = fr.slice().sort(function (a, b) { return lineOf(a).length - lineOf(b).length; }); fr = fr.slice(0, Math.ceil(fr.length / 2)); }
       var pk = fr[Math.floor(E.rand(s) * fr.length)];
       d.wl.push(pk); if (d.wl.length > 8) d.wl.shift();
-      var c0 = pk.charAt(0), src = { t: A3.ticker, a: ST.act4.art, s: A3.tickerSmooth, f: A3.tickerFriend, o: [A3.tickerForgot], m: [A3.tickerDiary] }[c0];
-      return { text: E.text(s, src[+pk.slice(1)]) };
+      return { text: lineOf(pk) };
     }
     if (it.src === 'tracker') {
       /* the tracker, before Hum wakes (round 2): {n} breaths, {s} in a row, {time} since the first breath */
@@ -290,7 +295,7 @@
 
     /* 8. what speaks next. A card is never taken away by something the player did elsewhere (EE-108, eye pass item 4):
      * a thought stays until it is answered or its own time runs out; the reply to a purchase waits behind it. */
-    /* An offer at the ring (round 2, EE-106) is a buy button, not a speaker: lines may be said above the ring while it
+    /* An offer at the ring (round 2, EE-106) is a buy button, not a speaker: lines may be said in the voice slot while it
      * waits under it (its hint's words among them), and after `offerHold` s any other card that may rise now displaces
      * it; it waits behind that card and comes back. World lines wait for it. */
     var free = t >= d.quiet && t >= d.hold && t >= d.busy;
@@ -319,11 +324,18 @@
     /* The first offer has a hard limit (EE-108, Muse's ruling): the Metronome's card is a buy button, not a speaker. Once
      * it is due it rises beside whatever the voice slot is saying (a lit line, the rule's hint), and never later than
      * `act1.offerAfter` s after the run's first press, whatever the press gate says. The Local Meetup offer the same way
-     * once the fourth of the twelve is in (EE-110, item 4; EE-111): beside that arrival's line once it has been read (or
-     * `dir.offerSoon` s after it arrived), within 10 s, while the others keep arriving. */
+     * once the twelfth is in (EE-110, item 4; EE-121): beside that arrival's line once it has been read, or `dir.meetSoon` s
+     * after it arrived, whichever is first: within 5 s. */
     var po = X.prioOffer(s);
+    /* (EE-121) an act's closing offer stops world lines while it is up (projOffer): when one is overdue and can start, it
+     * goes first and the offer rises beside it (the act's sequence waits for it, EE-118). A rate run had the Global
+     * Broadcast's offer rise the moment a typed question closed, 31 s after the last world line. */
+    if (po >= 0 && !d.card && /^p_/.test(s.queue[po].id) && s.act >= 3 && t - (d.lastWorld || 0) >= R.worldMax && !d.cap &&
+      t >= (d.capEnd || 0) + R.caption.gap && !(d.voice && !d.voice.dim && !d.voice.r)) {
+      for (i = 0; i < d.q.length; i++) if (d.q[i].p === 'caption') { show(s, out, d.q[i]); return; }
+    }
     if (po >= 0 && !d.card) {
-      var poc = s.queue[po], late = pre ? t - (s.flags.firstT || 0) >= D.act1.offerAfter : poc.id === 'meetup' ? t - (s.flags.meetT || t) >= R.offerSoon : t - (poc.qt == null ? t : poc.qt) >= R.offerSoon;
+      var poc = s.queue[po], late = pre ? t - (s.flags.firstT || 0) >= D.act1.offerAfter : poc.id === 'meetup' ? t - (s.flags.meetT || t) >= R.meetSoon : t - (poc.qt == null ? t : poc.qt) >= R.offerSoon;
       if (late || (calm(s, poc) && (pre || !d.voice || d.voice.dim))) { if (po > 0) s.queue.unshift(s.queue.splice(po, 1)[0]); showCard(s, out, s.queue[0]); return; }
     }
     /* a knot being sat through (round 2, bundle C): Hum is silent and the Ledger line holds the voice slot; nothing else
@@ -441,8 +453,11 @@
        * so a card read for a while does not leave the world silent (EE-108, EE-110) */
       /* (and that card is next once the world line has been read: nothing it outranks or ties takes its turn) */
       if (ok && (hp < bp || (hp === bp && best && (head.qt <= best.t || turnOf(d, head))))) {
-        if (s.act >= 3 && !chained && !turnOf(d, head) && t + (R.cardEst[head.k] || R.cardEst.other) > wDue) {
-          if (wq) { show(s, out, wq); d.cardTurn = head.k + ':' + (head.id || ''); return; }
+        /* (EE-118) Act III's closing sequence too (bought from its row while a card was up, it follows that card): it ends
+         * the act, and the full run saw it start 0.7 s before a world line was due and run 16 s, 40 s without one */
+        var turnSeq = head.k === 'seq' && s.act === 3;
+        if (s.act >= 3 && (!chained || turnSeq) && !turnOf(d, head) && t + (R.cardEst[head.k] || R.cardEst.other) > wDue) {
+          if (wq) { wq.short = 1; show(s, out, wq); d.cardTurn = head.k + ':' + (head.id || ''); return; }
           /* the last world line has only just gone: the card waits the moment until the next may start (EE-110) */
           if (!d.cap && t < (d.capEnd || 0) + R.caption.gap && X.pending(s, function (x) { return x.p === 'caption'; })) return;
         }
@@ -458,7 +473,7 @@
   };
 
   /* an offer that rises before anything else (its index in s.queue, or -1): the Metronome's before the first purchase
-   * (EE-108), Local Meetup's once the fourth of the twelve is in (EE-110, item 4; EE-111) */
+   * (EE-108), Local Meetup's once the twelfth is in (EE-110, item 4; EE-121) */
   X.prioOffer = function (s) {
     var q = s.queue, pre = X.preBuy(s), i;
     for (i = 0; i < q.length; i++) {
@@ -467,7 +482,7 @@
       /* Local Meetup's after the twelfth, and (item 5) the Global Broadcast's once it can be bought, each the first time
        * only: an offer the player let step aside does not hold the other cards back again */
       if (q[i].shown) continue;
-      if (q[i].id === 'meetup' && s.act === 3 && s.joined >= D.act3.first.offerAt && !s.up.meetup) return i;
+      if (q[i].id === 'meetup' && s.act === 3 && s.joined >= D.act3.first.n && !s.up.meetup) return i;
       if (q[i].id === 'p_broadcast' && s.act === 3) return i;
     }
     return -1;
