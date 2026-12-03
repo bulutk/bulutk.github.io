@@ -316,7 +316,16 @@
    *   2b at the counter: the rate beside the resource rolls to its new value with a gold flash; a small "+N/s" for 2 s
    *   2c in the bought row: the row's line reads the change for 2 s where the player clicked
    * In 2a–2c nothing shows under the ring. The words are the game's: ST.ui.change, and the counter's own "+N/s". */
-  function applyChange() { var app = $('app'); if (app) app.setAttribute('data-chg', CHG); }
+  /* In 2a–2c the old line under the ring never shows, whatever the stylesheet says (2026-12-02: Bulut's browser kept the
+   * first lab's layouts.css, without the rule that hides it, for days; the game still schedules it on every purchase):
+   * hidden inline here, its pending show cancelled in UI.buyMoment below, and a "show" put on it by anything stripped. */
+  function hideOld() {
+    var c = $('change'); if (!c) return;
+    if (CHG === '0') { if (c.style.visibility) c.style.visibility = ''; return; }
+    if (c.style.visibility !== 'hidden') c.style.visibility = 'hidden';
+    if (c.classList.contains('show')) c.classList.remove('show');
+  }
+  function applyChange() { var app = $('app'); if (app) app.setAttribute('data-chg', CHG); hideOld(); }
   lab.setChange = function (v) { if (['0', '2a', '2b', '2c'].indexOf(v) < 0) return; CHG = lab.chg = v; applyChange(); clearChange(); };
   var E = EE.econ, ST = EE.story;
   var CH = { el: null, tag: null, row: null, t: [], raf: 0 };
@@ -407,11 +416,13 @@
     origBuyMoment.apply(this, arguments);
     lab.bought = id;
     if (UI.changeT === t0 || !before) return;          /* the game says nothing for this purchase */
+    if (CHG !== '0') { UI.clock.cancel(UI.changeT); UI.changeT = 0; hideOld(); }      /* never under the ring in 2a–2c */
     var text = $('change').textContent, after = E.worth(EE.dev.state());
     CH.lastText = text;
     if (CHG === '0') { later(function () { CH.shown = { at: performance.now(), where: 'stage' }; }, UI.reduced ? 0 : 900); return; }
     /* the same moment the game would show it (900 ms after the purchase) */
     later(function () {
+      EE.game.V('pulse', 'buy');                         /* the ring's buy pulse, which rode on the cancelled timer */
       if (CHG === '2a') show2a(text);
       else if (CHG === '2b') show2b(before, after);
       else if (CHG === '2c') show2c(id, text, anchor);
@@ -473,6 +484,7 @@
     return pick.id;
   };
   applyChange();
+  if ($('change')) new MutationObserver(function () { if (CHG !== '0') hideOld(); }).observe($('change'), { attributes: true, attributeFilter: ['class', 'style'] });
   var keepApp = new MutationObserver(function () { if ($('app').getAttribute('data-chg') !== CHG) applyChange(); });
   keepApp.observe($('app'), { attributes: true, attributeFilter: ['data-chg'] });
 
