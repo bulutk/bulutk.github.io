@@ -36,7 +36,7 @@ You could already talk to the characters when I joined, and they would react to 
 
 **Role: Lead Programmer**
 
-Monument Valley is a series of puzzle games built around impossible architecture. I took over as technical lead on the third game partway through production, and led six engineers through release. We wanted better shadows, but they were heavy on phones and weren’t quite working yet, and switching to the safer option would take two months of work. So I worked out the last day we could still switch, and until then I let the team go for the good ones. They made it, and those are the shadows you see in the game. The game was later nominated for a BAFTA.
+Monument Valley is a series of puzzle games built around impossible architecture. I took over as technical lead on the third game partway through production, and led six engineers through release. We wanted better shadows, but they were heavy on phones and weren’t quite working yet, and switching to the safer option would take months of work. So I worked out exactly how long it would take, which gave us the last day we could still switch, and until then I let the team go for the good ones. They made it, and those are the shadows you see in the game. The game was later nominated for a BAFTA.
 
 I also designed a level for Chapter 8, The Inverted Palace. There are two palaces, with one hanging upside down above the other. They slide together into a single picture, and you can walk through it either way up. I hoped people would turn their phones upside down, and in playtests they did.
 
