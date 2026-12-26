@@ -6,11 +6,13 @@ I’m a co-founder of Second River Games in Cambridge, UK, and I’ve been makin
 
 **Role: Co-founder**
 
-Duygu Cakmak and I co-founded Second River Games in Cambridge, UK. We’re building Iteration Room, an AI development tool for small teams. AI agents work across code, design and art, while you make the creative decisions, play the build and choose what changes. We make our own games with it, which is how we test and improve it.
+Duygu Cakmak and I co-founded Second River Games in Cambridge, UK. We make our own games, and we’re building Iteration Room, the tool we make them with.
 
-The first is Once Upon a Well. You’re the wishing well in a fairy-tale village. The villagers bring you their questions, you answer in one sentence, and they act on what they think you meant. Behind that, language models interpret your answer, and the game’s rules decide what the villagers do about it. Chapter one is a playable demo.
+AI agents work on the code, the design and the art, but when the task is big enough they often drift away from what you had in mind. Bigger studios have leads and testers who notice when a game goes off track. There are two of us, so we built that part into the tool. You decide what the game is before anything gets built, every change is checked against that, and then you play the build and leave notes about things like a lamp that’s too bright, and the notes go into the next round.
 
-The villagers can surprise us. In an early test, we told them to shake their backsides, just to see if they’d have a funny answer. The basket maker decided that every new basket should be shaken to prove it was strong. We never wrote that.
+The first game we’re making with it is Once Upon a Well. You’re the wishing well in a fairy-tale village. The villagers bring you their questions, you answer in one sentence, and they act on what they think you meant. Behind that, language models interpret your answer, and the game’s rules decide what the villagers do about it. Chapter one is a playable demo.
+
+In an early test, we told the villagers to shake their backsides, just to see if they’d have a funny answer. The basket maker decided that every new basket should be shaken to prove it was strong.
 
 [Iteration Room](https://second-river-games.com/iteration-room/) · [Once Upon a Well](https://second-river-games.com/village-of-whispers/) · [second-river-games.com](https://second-river-games.com)
 
@@ -18,11 +20,13 @@ The villagers can surprise us. In an early test, we told them to shake their bac
 
 **Role: Head of Game Development**
 
-PhilosopherKing is a platform for interactive stories. I ran the game team, sitting between the founders and the people building the game. With the executive producer, I turned the founders’ vision into sprints the team could run.
+PhilosopherKing is a platform for interactive stories. I ran the game team and worked with the founders. The executive producer and I took what the founders wanted and planned it into sprints for the team.
 
-A small change used to go through four people and four systems before it reached the screen. I brought the gameplay, the UI, the tools and the AI work into one Unity project, so one person could take an idea all the way to the screen. Work that used to take weeks took days.
+A small change used to go through four people and four systems before it reached the screen. We brought the gameplay, the UI, the tools and the AI work into one Unity project so that one person could build and test a whole feature, and changes that used to take weeks took days.
 
-Much of the team came from web and backend engineering, so a large part of my job was helping them work as game developers, including bringing a backend programmer into Unity full time. I also worked hands-on with language models, as part of how the game works rather than as a content generator.
+Much of the team came from web and backend engineering, and the game was being built the way you’d build a web page. So a large part of my job was helping them work the way games are made, including bringing a backend programmer into Unity full time.
+
+You could already talk to the characters when I joined, and they would react to you. I worked on making that better, designing and prototyping different ways to interact with them using language models, and other people on the team kept improving it too.
 
 [philosopherking.ai](https://www.philosopherking.ai/)
 
@@ -46,9 +50,9 @@ Video: [youtube.com/watch?v=R0BGVxbWmHE](https://www.youtube.com/watch?v=R0BGVxb
 
 **Role: Lead Programmer**
 
-Desta is a turn-based dodgeball game with a story about memory. When I joined, small changes were taking weeks. I asked each programmer what was slowing them down, and they all pointed to the same thing: the core of the game. I rebuilt it, then gave each engineer a system to own and had them work directly with the designers.
+Desta is a turn-based dodgeball game with a story about memory. When I joined, even small changes could take weeks, so before changing anything I asked each programmer what was slowing them down. Most of it came back to the core code, so I rebuilt that with an architecture everyone could agree on. I also gave each engineer a system to own, and they worked on it directly with the designers.
 
-One engineer wanted to change how our level generation worked. I asked her to write a technical design, so I could understand what she had in mind. It was really good, so I told her to take it. From then on she owned it. She talked to the designers, worked out what could be better, and kept improving it herself.
+One engineer wanted to change how our level generation worked. I asked her to write a technical design so I could understand what she had in mind, and it was really good, so I told her to take it. From then on the level generation was hers, and she kept improving it by talking to the designers and working out what could be better.
 
 I also hired a senior engineer to lead the work on performance, and we shipped on mobile, PC and Nintendo Switch without crunch.
 
@@ -62,7 +66,7 @@ Video: [youtube.com/watch?v=yEVsmJlTQjI](https://www.youtube.com/watch?v=yEVsmJl
 
 **Role: Senior Gameplay Programmer**
 
-I built networked combat and abilities for an action RPG, while the team moved from Unity to Unreal Engine 4. The project was later cancelled.
+While the team moved from Unity to Unreal Engine 4, I built networked combat and abilities for an action RPG that was later cancelled.
 
 I programmed a system for it called the AI Director, inspired by Left 4 Dead. It picked the enemies and adjusted the pacing and difficulty as you played. Marie Mejerwall designed it, and credited my work in her talk at the Game Developers Conference in 2025.
 
@@ -90,7 +94,7 @@ Video: [youtube.com/watch?v=rjut4UlO0pc](https://www.youtube.com/watch?v=rjut4Ul
 
 Overfall is a strategy RPG built around diplomacy and permadeath. I co-founded Pera Games, helped raise about $500,000 through seed investment and Kickstarter, and was the only programmer on a team of nine.
 
-Our two designers were full of ideas for abilities, and coding each one by hand would have taken me all year. So we took a fireball apart at the whiteboard: pick a centre, find everyone nearby, deal fire damage. I turned that into a tool where you build every ability from the same parts: who it targets, what it does, and what happens on a hit or a miss. They used it to make more than 900 abilities. I built tools for characters, levels and story too, so the writers and artists could add their own work without waiting for me.
+Our two designers were full of ideas for abilities, and coding each one by hand would have taken me all year. So we took a fireball apart at the whiteboard. You pick a centre, find everyone nearby and deal fire damage, so I built a tool where every other ability could be made from the same kind of parts. They used it to make more than 900 abilities, and the fun thing was that the enemy AI could use any ability they came up with. I built tools for characters, levels and story too, so the writers and artists could add their own work without waiting for me.
 
 [Available on Steam](https://store.steampowered.com/app/402310/Overfall/) · [More about the abilities](https://www.moddb.com/games/overfall/news/overfall-a-roguelike-fantasy-rpg)
 
@@ -167,10 +171,10 @@ I made my first virtual reality world in 2007, at Sabancı University. You flew 
 
 At Carnegie Mellon I took a course called Building Virtual Worlds, and later became a teaching assistant on it. I made five more worlds there, each in about two weeks with a new team of four. Here are four of them.
 
-- **[DragonForce](https://www.youtube.com/watch?v=MYQ58n9-lwk)**: a VR prototype where players raised and guided a dragon using a head-mounted display and magnetic sensors. The project focused on attachment, training, and how physical interaction could support storytelling.
-- **[Blind Date](https://www.youtube.com/watch?v=VslVjm32cRQ)**: an interactive storytelling project where the audience used remotes to guide the main character (me) through the twists and turns of a blind date, focused on collaborative storytelling and live audience participation.
+- **[DragonForce](https://www.youtube.com/watch?v=MYQ58n9-lwk)**: a VR prototype where players raised and guided a dragon using a head-mounted display and magnetic sensors. We wanted to see how you get attached to a dragon while you train it, and how moving your body can help tell the story.
+- **[Blind Date](https://www.youtube.com/watch?v=VslVjm32cRQ)**: an interactive storytelling project where the audience used remotes to guide the main character (me) through a blind date, so they were all telling the story together.
 - **[Wizball](https://www.youtube.com/watch?v=bz-2f3SoaoM)**: a projection-based pinball game controlled by players' shadows, ending with a wizard boss encounter. Built in a week and a half as part of the ETC's rapid prototyping cycle.
-- **[Mine Cart Adventure](https://www.youtube.com/watch?v=SnzZAhyhSNE)**: a VR prototype that put players in a collapsing mine, using a head-mounted display and a physical stick for navigation. Designed as an accessible introduction to immersive play and shown at the ICEC '08 reception.
+- **[Mine Cart Adventure](https://www.youtube.com/watch?v=SnzZAhyhSNE)**: a VR prototype that put players in a collapsing mine, using a head-mounted display and a physical stick for navigation. We made it as an easy first VR experience, and showed it at the ICEC '08 reception.
 
 ---
 

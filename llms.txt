@@ -1,6 +1,6 @@
 # Bulut Karakaya
 
-> Bulut Karakaya is a studio co-founder and technical lead based in Cambridge, UK, with 16 years building games and tools. He is co-founder of Second River Games, a studio making its own games and building Iteration Room, an AI development tool that gives small teams the capabilities of a larger studio.
+> Bulut Karakaya is a studio co-founder and technical lead based in Cambridge, UK, with 16 years building games and tools. He is co-founder of Second River Games, a studio making its own games and building Iteration Room, a tool for making games with AI agents.
 
 Bulut led programming on Desta: The Memories Between and Monument Valley 3 (BAFTA-nominated for British Game) at ustwo games, was one of the lead programmers on Star Trek Fleet Command at DIGIT Game Studios, and co-founded Pera Games, where he helped raise about $500,000 and was the only programmer on Overfall. He and Duygu Cakmak co-founded Second River Games in 2025. Their first game made with Iteration Room is Once Upon a Well.
 

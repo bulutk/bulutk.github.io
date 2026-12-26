@@ -1,12 +1,12 @@
 # Bulut Karakaya
 
-Co-founder of [Second River Games](https://second-river-games.com), where we’re building Iteration Room, an AI development tool that gives small teams the capabilities of a larger studio. I’ve spent 16 years making games, and led programming on Monument Valley 3 and Desta.
+Co-founder of [Second River Games](https://second-river-games.com), where we make games and are building Iteration Room, a tool for making them with AI agents. I’ve spent 16 years making games, and was Lead Programmer on Monument Valley 3 and Desta.
 
 ## What we’re building
 
 **Second River Games, 2025 to present. Role: Co-founder.**
 
-[Duygu Cakmak and I](https://second-river-games.com/studio/) co-founded Second River Games in Cambridge, UK. In Iteration Room, AI agents work across code, design and art, while you make the creative decisions, play the build and choose what changes. We’re making our first game with it.
+[Duygu Cakmak and I](https://second-river-games.com/studio/) co-founded Second River Games in Cambridge, UK. We’re building Iteration Room because AI agents can make a game by now, just not really the one you wanted. So in Iteration Room you decide what the game is before anything gets built, every change is checked against that, and then you play it and tell the agents what to fix. We’re making our first game with it.
 
 In Once Upon a Well, you’re the wishing well in a fairy-tale village. The villagers bring you their questions, you answer in one sentence, and they act on what they think you meant. Chapter one is a playable demo.
 
@@ -51,7 +51,7 @@ Full history with roles, studios and links: [Games and Tools](https://www.bulutk
 
 I’ve spent 16 years building games, and tools that help other people build them. I’ve co-founded three studios, helped raise about $500,000 at Pera Games, and led programming on Desta and the BAFTA-nominated Monument Valley 3.
 
-On Overfall, our two designers had more ideas for abilities than I could program on my own. So we went to the whiteboard, worked out what a fireball is made of, and I built a tool that let them make abilities themselves. I later did the same for the designers on Desta.
+On Overfall, our two designers had more ideas for abilities than I could program on my own, so we went to the whiteboard and worked out what a fireball is made of. Then I built a tool so they could make the abilities themselves. I later did the same for the designers on Desta, so they could try things quickly and look for the fun.
 
 Now Duygu Cakmak and I are building [Second River Games](https://second-river-games.com). We’re making Iteration Room, and our first game with it, Once Upon a Well.
 
