@@ -1,28 +1,28 @@
-# Game Projects | Bulut Karakaya
+# Games and Tools | Bulut Karakaya
 
-Co-founder of Second River Games, building AI tools for game creators. 16+ years creating award-winning titles. Cambridge, UK.
-
-Every studio and game Bulut Karakaya has worked on, with role, years, and links.
+The games and tools Bulut Karakaya has worked on, and the stories behind them.
 
 ## Second River Games, 2025 to present
 
 **Role: Co-founder**
 
-I co-founded Second River Games with Duygu Cakmak in Cambridge, UK. We’re building AI tools that give game creators the capabilities of an entire studio, bringing together specialised AI agents, gameplay systems and production tools to help turn ideas into playable games.
+Duygu Cakmak and I co-founded Second River Games in Cambridge, UK. We’re building Iteration Room, an AI development tool for small teams. AI agents work across code, design and art, while you make the creative decisions, play the build and choose what changes.
 
-Our work draws on years of leading teams and shipping games. The aim is to give creators more freedom to explore their ideas while keeping creative direction in their hands. We develop our own games alongside the tools, using real production challenges to test and improve how they work.
+Our first game made with it is Once Upon a Well. You’re the wishing well in a fairy-tale village. The villagers bring you their questions, you answer in one sentence, and they act on what they think you meant. Chapter one is a playable demo.
 
-Website: [second-river-games.com](https://second-river-games.com) ([markdown](https://second-river-games.com/index.md))
+The village came first. In an early test, we told the villagers to shake their backsides, just to see if they’d have a funny answer. The basket maker decided that every new basket should be shaken to prove it was strong. We never wrote that.
 
-## Philosopher King, 2025
+[Iteration Room](https://second-river-games.com/iteration-room/) · [Once Upon a Well](https://second-river-games.com/village-of-whispers/) · [second-river-games.com](https://second-river-games.com)
+
+## PhilosopherKing, 2025
 
 **Role: Head of Game Development**
 
-At Philosopher King I ran the game team, sitting between the founders and the people building the game. I consolidated gameplay, tooling, and the AI work into a single Unity project, and reshaped how work moved through the team, so that a change which used to pass through four pairs of hands before it reached the screen became something one person could own from idea to screen. Alongside the executive producer, I turned the founders' vision into sprints the team could run.
+I ran the game team at PhilosopherKing, a platform for interactive stories. A small change used to go through four people and four systems. I brought gameplay, AI and UI into one Unity project, so one person could build and test a whole feature, and work that took weeks took days.
 
-Much of the team came from web and backend engineering, so a large part of my job was helping them work as game developers, including bringing a backend programmer into Unity full time. It was also where I worked hands-on with language models as game systems rather than as a content generator, and that experience is the foundation Second River Games is built on.
+I also led five web engineers as they moved into game development, and prototyped gameplay with language models.
 
-Website: [philosopherking.ai](https://www.philosopherking.ai/)
+[philosopherking.ai](https://www.philosopherking.ai/)
 
 ## ustwo games, 2021 to 2025
 
@@ -30,33 +30,49 @@ Website: [philosopherking.ai](https://www.philosopherking.ai/)
 
 **Role: Lead Programmer**
 
-As Lead Programmer and technical lead on Monument Valley 3, I led the programming team through production and release, helping deliver a BAFTA-nominated, award-winning entry in one of mobile games' most acclaimed puzzle series.
+I took over as technical lead partway through production and led six engineers through release. The shadows we wanted were risky on phones, so I set the last date we could switch to a safer option, and the team got them working just before it. The game was later nominated for a BAFTA.
 
-Trailer: [youtube.com/watch?v=R0BGVxbWmHE](https://www.youtube.com/watch?v=R0BGVxbWmHE)
+I also designed a level for Chapter 8, The Inverted Palace. It’s one picture that reads two ways, so you walk along the top of the stairs and then underneath them. I hoped people would turn their phones upside down, and in playtests they did.
+
+The moving cube in Chapter 9 started as my prototype in plain colours. Our lead artist found its place in the game and gave it its final colours.
+
+[Watch the staircase level](https://www.youtube.com/watch?v=EpwlhYFa8Ag&t=135s) · [Watch the cube](https://youtu.be/xz-4s3RHy08?t=3947)
+
+Video: [youtube.com/watch?v=R0BGVxbWmHE](https://www.youtube.com/watch?v=R0BGVxbWmHE)
 
 ### Desta: The Memories Between
 
 **Role: Lead Programmer**
 
-On Desta: The Memories Between, I led the programming team and helped shape a turn-based game built around story, movement, and memory. The project won Best Mobile Game at the Develop:Star Awards 2023 and the Ukie Video Game Awards 2024.
+Desta is a turn-based game about story, movement and memory. When I joined, I asked each programmer what was slowing them down. Then I rebuilt the core of the game so everyone could work on it at once, and gave each engineer a system to own.
 
-Trailer: [youtube.com/watch?v=yEVsmJlTQjI](https://www.youtube.com/watch?v=yEVsmJlTQjI)
+On top of the main abilities, I designed and built a second set that designers could put together without code. I also co-designed the throwing and the gamepad controls. We shipped on mobile, PC and Nintendo Switch without crunch.
+
+Video: [youtube.com/watch?v=yEVsmJlTQjI](https://www.youtube.com/watch?v=yEVsmJlTQjI)
 
 ## Jagex, 2018 to 2021
 
 **Role: Senior Gameplay Programmer**
 
-At Jagex, I worked on an unreleased ARPG in Unreal, focusing on character abilities, movement, and combat. Although the project was cancelled, it gave me the chance to spend several years working closely on action gameplay systems. I also worked with design on an AI Director system, inspired by Left 4 Dead, that dynamically balanced pacing and difficulty and was later featured in a GDC talk.
+I built networked combat and abilities for an action RPG, while the team moved from Unity to Unreal Engine 4. The project was later cancelled.
 
-## Digit Game Studios, 2016 to 2018
+I also programmed its AI Director, inspired by Left 4 Dead, which picked the enemies and adjusted the pacing and difficulty as you played. Marie Mejerwall designed it, and credited my work in a GDC talk in 2025.
 
-### Star Trek: Fleet Command
+[See the GDC slides](https://media.gdcvault.com/gdc2025/Slides/Mejerwall_Marie_Growing_an_AI.pdf#page=34)
+
+## DIGIT Game Studios, 2016 to 2018
+
+### Star Trek Fleet Command
 
 **Role: Lead Unity Programmer**
 
-As one of the lead programmers on Star Trek Fleet Command, I worked on core ship and base systems, and also led an early augmented reality prototype. The project later received Webby Awards for Strategy/Simulation Game and Technical Achievement.
+As one of the lead programmers, I led two Unity engineers on iOS and Android. I worked on the ship and base systems, and designed how the game handles loading and memory.
 
-Trailer: [youtube.com/watch?v=rjut4UlO0pc](https://www.youtube.com/watch?v=rjut4UlO0pc)
+One Thursday night I was playing around and built an augmented reality prototype. I showed it to the CEO, and it became part of the game.
+
+The game later won two People’s Voice Webby Awards, for Strategy/Simulation and Technical Achievement.
+
+Video: [youtube.com/watch?v=rjut4UlO0pc](https://www.youtube.com/watch?v=rjut4UlO0pc)
 
 ## Pera Games, 2014 to 2016
 
@@ -64,19 +80,23 @@ Trailer: [youtube.com/watch?v=rjut4UlO0pc](https://www.youtube.com/watch?v=rjut4
 
 **Role: Co-founder and Technical Director**
 
-At Pera Games, I co-founded the studio and was the sole programmer on Overfall, a strategy RPG built around diplomacy, procedural runs, and permadeath. To support a nine-person team as the only programmer, I built data-driven tools and systems that let designers, writers, and artists create abilities, characters, levels, and story content independently.
+Overfall is a strategy RPG built around diplomacy and permadeath. I co-founded Pera Games, helped raise about $500,000 through seed investment and Kickstarter, and was the only programmer on a team of nine.
 
-Available on [Steam](https://store.steampowered.com/app/402310/Overfall/).
+Our two designers wanted every ability to break the rules, which would have taken me all year to program. So we took a fireball apart at the whiteboard: pick a centre, find everyone nearby, deal fire damage. I turned that into a tool where any ability is a target, some effects, and what happens on a hit or a miss. They used it to make more than 900 abilities.
 
-## Gripati, 2014
+[Available on Steam](https://store.steampowered.com/app/402310/Overfall/) · [More about the abilities](https://www.moddb.com/games/overfall/news/overfall-a-roguelike-fantasy-rpg)
+
+Video: [youtube.com/watch?v=SpqVNhtuGg4](https://www.youtube.com/watch?v=SpqVNhtuGg4)
+
+## GriPati, 2014
 
 ### Egg Fight
 
 **Role: Project Partner**
 
-Egg Fight was a fast-paced mobile fighting game where players controlled mutant eggs in short, single-touch battles. I worked on the programming and contributed to the design, helping shape the combat feel, progression, and overall tone of the game.
+Egg Fight is a one-touch fighting game about mutant eggs. There was only the chicken egg when I joined, and about ten characters by the end. I designed abilities and play styles for several of them, and built the combat and the opponent AI.
 
-Available on [Google Play](https://play.google.com/store/apps/details?id=gripati.game.eggfight&hl=en_GB).
+Video: [youtube.com/watch?v=ytzzFouZZgE](https://www.youtube.com/watch?v=ytzzFouZZgE)
 
 ## Tart Games, 2012 to 2014
 
@@ -84,7 +104,9 @@ Available on [Google Play](https://play.google.com/store/apps/details?id=gripati
 
 **Role: Co-founder and Technical Director**
 
-At Tart Games, I co-founded the studio and served as technical lead on Kixel Soccer, a multiplayer football game built for the Unity Web Player on Facebook. My work focused on networking and core gameplay systems.
+I co-founded Tart Games, and was the only designer and programmer on Kixel Soccer, a real-time multiplayer football game that ran in the browser on Facebook. I built the gameplay, the AI and the networking. More than a million people played it in its first year.
+
+Video: [vimeo.com/59183673](https://player.vimeo.com/video/59183673)
 
 ## Gravi, 2010 to 2011
 
@@ -92,7 +114,15 @@ At Tart Games, I co-founded the studio and served as technical lead on Kixel Soc
 
 **Role: Gameplay Programmer**
 
-Gravi SurfACT was an interactive floor installation that used projection and body tracking to turn movement into play. I worked on the game side of the experience in a four-person team, while the rest of the team focused on hardware and image processing.
+Gravi made an interactive floor that used projection and body tracking. I built the mini-games for it, in a team of four.
+
+Video: [vimeo.com/18169865](https://player.vimeo.com/video/18169865)
+
+## Stupid Fun Club, 2009
+
+**Role: Prototype Intern**
+
+I spent a summer prototyping interactive stories at Will Wright’s experimental entertainment lab.
 
 ## Independent Project, 2007
 
@@ -107,24 +137,32 @@ I wrote this program in 2007, and people are still using it, coming to this webp
 
 ## Carnegie Mellon University, 2008 to 2010
 
-Masters projects at the Entertainment Technology Center.
+Master’s projects at the Entertainment Technology Center.
 
 ### SurfaceScapes
 
-SurfaceScapes was a tabletop RPG prototype for Microsoft Surface, designed around tangible interaction, automated rules support, and shared visual feedback. The goal was to make sessions easier to run and more immediate for both players and game masters.
+SurfaceScapes put Dungeons & Dragons on a Microsoft Surface table. You moved real figures, and the table helped with the rules and showed everyone what happened. We showed it at GDC and PAX East.
+
+[Read about it on Engadget](https://www.engadget.com/2009-10-20-surfacescapes-puts-dungeons-and-dragons-on-surface-makes-your-d20.html)
+
+Video: [vimeo.com/8211657](https://player.vimeo.com/video/8211657)
 
 ### Sketch-It-Up!
 
 Sketch-It-Up! was a rapid prototyping tool for testing game ideas without writing code during the concept phase. I rewrote the networking layer and implemented automation features, using Panda3D and Python. The project was shown at ICEC '09 in Paris.
 
-### Building Virtual Worlds projects
+Video: [youtube.com/watch?v=bUqG19JRMx4](https://www.youtube.com/watch?v=bUqG19JRMx4)
 
-These five projects were each built in two weeks by a rotating team of four.
+### Building Virtual Worlds
 
-- **DragonForce**: a VR prototype where players raised and guided a dragon using a head-mounted display and magnetic sensors. The project focused on attachment, training, and how physical interaction could support storytelling.
-- **Blind Date**: an interactive storytelling project where the audience used remotes to guide the main character through the twists and turns of a blind date, focused on collaborative storytelling and live audience participation.
-- **Wizball**: a projection-based pinball game controlled by players' shadows, ending with a wizard boss encounter. Built in a week and a half as part of the ETC's rapid prototyping cycle.
-- **Mine Cart Adventure**: a VR prototype that put players in a collapsing mine, using a head-mounted display and a physical stick for navigation. Designed as an accessible introduction to immersive play and shown at the ICEC '08 reception.
+I made my first virtual reality world in 2007, at Sabancı University. You flew like a bird using your hands, with a huge headset and huge magnetic trackers.
+
+At Carnegie Mellon I made five more in a course called Building Virtual Worlds, each in about two weeks with a new team of four, and later became a teaching assistant on it. Here are four of them.
+
+- **[DragonForce](https://www.youtube.com/watch?v=MYQ58n9-lwk)**: a VR prototype where players raised and guided a dragon using a head-mounted display and magnetic sensors. The project focused on attachment, training, and how physical interaction could support storytelling.
+- **[Blind Date](https://www.youtube.com/watch?v=VslVjm32cRQ)**: an interactive storytelling project where the audience used remotes to guide the main character (me) through the twists and turns of a blind date, focused on collaborative storytelling and live audience participation.
+- **[Wizball](https://www.youtube.com/watch?v=bz-2f3SoaoM)**: a projection-based pinball game controlled by players' shadows, ending with a wizard boss encounter. Built in a week and a half as part of the ETC's rapid prototyping cycle.
+- **[Mine Cart Adventure](https://www.youtube.com/watch?v=SnzZAhyhSNE)**: a VR prototype that put players in a collapsing mine, using a head-mounted display and a physical stick for navigation. Designed as an accessible introduction to immersive play and shown at the ICEC '08 reception.
 
 ---
 
