@@ -26,7 +26,7 @@ A small change used to go through four people and four systems before it reached
 
 Much of the team came from web and backend engineering, and the game was being built the way you’d build a web page. So a large part of my job was helping them work the way games are made, including bringing a backend programmer into Unity full time.
 
-You could already talk to the characters when I joined, and they would react to you. I worked on making that better, designing and prototyping different ways to interact with them using language models, and other people on the team kept improving it too.
+You could already talk to the characters when I joined, and they would react to you. I worked on making that better, designing and prototyping different ways to interact with them using language models.
 
 [philosopherking.ai](https://www.philosopherking.ai/)
 
@@ -36,7 +36,7 @@ You could already talk to the characters when I joined, and they would react to 
 
 **Role: Lead Programmer**
 
-Monument Valley is a series of puzzle games built around impossible architecture. I took over as technical lead on the third game partway through production, and led six engineers through release. We wanted better shadows, but they were risky on phones. I set the last date we could switch to a safer option, and the team got them working just before it. The game was later nominated for a BAFTA.
+Monument Valley is a series of puzzle games built around impossible architecture. I took over as technical lead on the third game partway through production, and led six engineers through release. We wanted better shadows, but they were heavy on phones and weren’t quite working yet, and switching to the safer option would take two months of work. So I worked out the last day we could still switch, and until then I let the team go for the good ones. They made it, and those are the shadows you see in the game. The game was later nominated for a BAFTA.
 
 I also designed a level for Chapter 8, The Inverted Palace. There are two palaces, with one hanging upside down above the other. They slide together into a single picture, and you can walk through it either way up. I hoped people would turn their phones upside down, and in playtests they did.
 
@@ -90,7 +90,7 @@ Video: [youtube.com/watch?v=rjut4UlO0pc](https://www.youtube.com/watch?v=rjut4Ul
 
 ### Overfall
 
-**Role: Co-founder and Technical Director**
+**Role: Co-founder and CTO**
 
 Overfall is a strategy RPG built around diplomacy and permadeath. I co-founded Pera Games, helped raise about $500,000 through seed investment and Kickstarter, and was the only programmer on a team of nine.
 
@@ -100,7 +100,7 @@ Our two designers were full of ideas for abilities, and coding each one by hand 
 
 Video: [youtube.com/watch?v=SpqVNhtuGg4](https://www.youtube.com/watch?v=SpqVNhtuGg4)
 
-## GriPati, 2014
+## Gripati, 2014
 
 ### Egg Fight
 

@@ -17,7 +17,7 @@ In Once Upon a Well, you’re the wishing well in a fairy-tale village. The vill
 - **Monument Valley 3**, ustwo games. Role: Lead Programmer. I led the programming team through release, and designed a level that had playtesters turning their phones upside down.
 - **Desta: The Memories Between**, ustwo games. Role: Lead Programmer. I asked each programmer what was slowing them down, then gave everyone a system to own. We shipped on mobile, PC and Switch without crunch.
 - **Star Trek Fleet Command**, DIGIT Game Studios. Role: Lead Unity Programmer. I built an augmented reality prototype one Thursday night, and it became part of the game.
-- **Overfall**, Pera Games. Role: Co-founder and Technical Director. I was the only programmer on a team of nine. Two designers used the tool I built to make more than 900 abilities.
+- **Overfall**, Pera Games. Role: Co-founder and CTO. I was the only programmer on a team of nine. Two designers used the tool I built to make more than 900 abilities.
 
 Full history with roles, studios and links: [Games and Tools](https://www.bulutk.com/Projects.html) ([markdown](https://www.bulutk.com/projects.md))
 
