@@ -34,11 +34,11 @@ Much of the team came from web and backend engineering, so a large part of my jo
 
 Monument Valley is a series of puzzle games built around impossible architecture. I took over as technical lead on the third game partway through production, and led six engineers through release. We wanted better shadows, but they were risky on phones. I set the last date we could switch to a safer option, and the team got them working just before it. The game was later nominated for a BAFTA.
 
-I also designed a level for Chapter 8, The Inverted Palace. You can read the same picture two ways, so you walk along the top of the stairs, and then underneath them. I hoped people would turn their phones upside down, and in playtests they did.
+I also designed a level for Chapter 8, The Inverted Palace. There are two palaces, with one hanging upside down above the other. They slide together into a single picture, and you can walk through it either way up. I hoped people would turn their phones upside down, and in playtests they did.
 
 The moving cube in Chapter 9 started as my prototype in plain colours. Our lead artist found its place in the game and gave it its final colours.
 
-[Watch the staircase level](https://www.youtube.com/watch?v=EpwlhYFa8Ag&t=135s) · [Watch the cube](https://youtu.be/xz-4s3RHy08?t=3947)
+[Watch The Inverted Palace](https://www.youtube.com/watch?v=EpwlhYFa8Ag&t=135s) · [Watch the cube](https://youtu.be/xz-4s3RHy08?t=3947)
 
 Video: [youtube.com/watch?v=R0BGVxbWmHE](https://www.youtube.com/watch?v=R0BGVxbWmHE)
 
