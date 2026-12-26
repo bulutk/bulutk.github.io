@@ -46,9 +46,15 @@ Video: [youtube.com/watch?v=R0BGVxbWmHE](https://www.youtube.com/watch?v=R0BGVxb
 
 **Role: Lead Programmer**
 
-Desta is a turn-based game about story, movement and memory. When I joined, I asked each programmer what was slowing them down. Then I rebuilt the core of the game so everyone could work on it at once, and gave each engineer a system to own.
+Desta is a turn-based dodgeball game with a story about memory. When I joined, small changes were taking weeks. I asked each programmer what was slowing them down, and they all pointed to the same thing: the core of the game. I rebuilt it, then gave each engineer a system to own and had them work directly with the designers.
 
-I also designed and built a second set of abilities, which designers could put together themselves without code, and co-designed the gamepad controls and how you throw the ball. We shipped on mobile, PC and Nintendo Switch without crunch. Desta won Best Mobile Game at the Develop:Star Awards in 2023 and Best UK Mobile Game at the Ukie Awards in 2024.
+One engineer wanted to change how our level generation worked. I asked her to write a technical design, so I could understand what she had in mind. It was really good, so I told her to take it. From then on she owned it. She talked to the designers, worked out what could be better, and kept improving it herself.
+
+I also hired a senior engineer to lead the work on performance, and we shipped on mobile, PC and Nintendo Switch without crunch.
+
+I did some designing and building too. I made a second set of abilities that designers could put together without code, and co-designed the gamepad controls and how you throw the ball.
+
+Desta won Best Mobile Game at the Develop:Star Awards in 2023 and Best UK Mobile Game at the Ukie Awards in 2024.
 
 Video: [youtube.com/watch?v=yEVsmJlTQjI](https://www.youtube.com/watch?v=yEVsmJlTQjI)
 
