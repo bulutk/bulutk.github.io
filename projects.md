@@ -82,7 +82,7 @@ Video: [youtube.com/watch?v=rjut4UlO0pc](https://www.youtube.com/watch?v=rjut4Ul
 
 Overfall is a strategy RPG built around diplomacy and permadeath. I co-founded Pera Games, helped raise about $500,000 through seed investment and Kickstarter, and was the only programmer on a team of nine.
 
-Our two designers wanted every ability to break the rules, which would have taken me all year to program. So we took a fireball apart at the whiteboard: pick a centre, find everyone nearby, deal fire damage. I turned that into a tool where any ability is a target, some effects, and what happens on a hit or a miss. They used it to make more than 900 abilities.
+Our two designers were full of ideas for abilities, and coding each one by hand would have taken me all year. So we took a fireball apart at the whiteboard: pick a centre, find everyone nearby, deal fire damage. I turned that into a tool where any ability is a target, some effects, and what happens on a hit or a miss. They used it to make more than 900 abilities.
 
 [Available on Steam](https://store.steampowered.com/app/402310/Overfall/) · [More about the abilities](https://www.moddb.com/games/overfall/news/overfall-a-roguelike-fantasy-rpg)
 

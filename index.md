@@ -15,7 +15,7 @@ In Once Upon a Well, you’re the wishing well in a fairy-tale village. The vill
 ## Selected games
 
 - **Monument Valley 3**, ustwo games. Role: Lead Programmer. I led the programming team through release, and designed a level that had playtesters turning their phones upside down.
-- **Desta: The Memories Between**, ustwo games. Role: Lead Programmer. I rebuilt the core of the game so every programmer could work on it at once, and we shipped on mobile, PC and Switch without crunch.
+- **Desta: The Memories Between**, ustwo games. Role: Lead Programmer. I asked each programmer what was slowing them down, then gave everyone a system to own. We shipped on mobile, PC and Switch without crunch.
 - **Star Trek Fleet Command**, DIGIT Game Studios. Role: Lead Unity Programmer. I built an augmented reality prototype one Thursday night, and it became part of the game.
 - **Overfall**, Pera Games. Role: Co-founder and Technical Director. I was the only programmer on a team of nine. Two designers used the tool I built to make more than 900 abilities.
 
@@ -51,7 +51,7 @@ Full history with roles, studios and links: [Games and Tools](https://www.bulutk
 
 I’ve spent 16 years building games, and tools that help other people build them. I’ve co-founded three studios, helped raise about $500,000 at Pera Games, and led programming on Desta and the BAFTA-nominated Monument Valley 3.
 
-On Overfall, I was the only programmer, and two designers wanted every ability to break the rules. We took a fireball apart at the whiteboard, and I turned what we found into a tool they could use without me. On Desta, designers put abilities together without writing code.
+On Overfall, our two designers had more ideas for abilities than I could program on my own. So we went to the whiteboard, worked out what a fireball is made of, and I built a tool that let them make abilities themselves. I later did the same for the designers on Desta.
 
 Now Duygu Cakmak and I are building [Second River Games](https://second-river-games.com). We’re making Iteration Room, and our first game with it, Once Upon a Well.
 
